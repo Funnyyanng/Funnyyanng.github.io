@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>履历与竞赛 · 龚煦洋 Shawn Gong</title>
+  <meta name="description" content="龚煦洋（Shawn Gong）的实习经历（国泰海通、紫杰私募、中信期货）、上海交大双学位背景与核心金融竞赛成绩。" />
+  <link rel="stylesheet" href="./assets/styles.css" />
+</head>
+<body data-page="experience">
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="./index.html" aria-label="Shawn Gong Home">
+        <span class="brand-mark">G</span>
+        <span>Shawn Gong</span>
+        <span class="brand-sub" data-i18n="brandSub">QUANT · AI WORKFLOWS</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./index.html" data-i18n="navHome">首页</a>
+        <a href="./projects.html" data-i18n="navProjects">作品与开源</a>
+        <a href="./experience.html" class="active" data-i18n="navExperience">履历与竞赛</a>
+        <a href="./notes.html" data-i18n="navNotes">思考笔记</a>
+      </nav>
+
+      <div class="nav-controls">
+        <button id="langToggle" class="pill-btn" type="button" aria-label="Switch Language">
+          <span class="lang-zh lang-active">中</span><span class="lang-sep">/</span><span class="lang-en">EN</span>
+        </button>
+        <button id="themeToggle" class="pill-btn" type="button" aria-label="Toggle Theme">
+          <span id="themeIcon">◐</span>
+          <span id="themeLabel" data-i18n="themeDark">终端暗</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-banner">
+      <div class="container">
+        <div class="section-index" data-i18n="expKicker">EXPERIENCE &amp; HONORS</div>
+        <h1 class="page-title" data-i18n="expTitle">实习履历、教育背景与核心竞赛</h1>
+        <p class="page-lead" data-i18n="expLead">
+          实践覆盖卖方策略研究、买方量化动态仓位与期货期权定价；同时保持金融竞赛与校园体育投入。
+        </p>
+      </div>
+    </section>
+
+    <!-- Internships + Education/Skills Sidebar -->
+    <section class="band">
+      <div class="container">
+        <div class="exp-layout">
+          <div class="timeline">
+            <article class="tl-block reveal">
+              <div class="tl-head">
+                <h3 data-i18n="tl1Org">国泰海通证券</h3>
+                <span class="tl-date" data-i18n="tl1Date">2026.09 — 至今</span>
+              </div>
+              <p class="tl-role" data-i18n="tl1Role">策略研究实习生 · 流动性研究、险资组合与 AI 周报自动化</p>
+              <ul class="tl-bullets">
+                <li data-i18n="tl1B1">海内外流动性周报与配置协作：按周负责指定板块的数据更新、图表编制与文字汇编（覆盖 EPFR 跨境资金、全球流动性及股票 ETF 高频资金流），配合维护微观流动性数据库，协助参与跨组大类资产配置文件编写。</li>
+                <li data-i18n="tl1B2">独立专项研究：测算沪深 300 全收益指数 3 个月至 10 年滚动持有表现，对比强贝塔行情下绝对与相对收益策略的排名和回撤；跟踪主动管理 ETF 持仓与股指期货领先信号，搭建融资余额与维持担保比例强平风险看板。</li>
+                <li data-i18n="tl1B3">AI 周报工作流：独立将固定模板周报整理为可复用的自动化流程，串联数据下载、表格与图表更新、Word/PPT 生成与数据库汇总，将整套更新耗时由约半天缩短至约 1 小时。</li>
+              </ul>
+            </article>
+
+            <article class="tl-block reveal">
+              <div class="tl-head">
+                <h3 data-i18n="tl2Org">上海紫杰私募基金</h3>
+                <span class="tl-date" data-i18n="tl2Date">2026.06 — 2026.07</span>
+              </div>
+              <p class="tl-role" data-i18n="tl2Role">量化研究员 · 市场状态动态仓位与因子复现</p>
+              <ul class="tl-bullets">
+                <li data-i18n="tl2B1">沪深 300 ETF 动态仓位模型：融合 9:25 集合竞价、股指期货会员持仓与基差信号，引入事前波动率约束生成动态目标仓位。</li>
+                <li data-i18n="tl2B2">样本外严格验证：采用年度扩展窗口、字段滞后、标签隔离与 embargo 控制信息泄露，对比 Ridge、LightGBM 与 XGBoost，并完成交易成本与参数扰动检验；同时复现因子研报并开展因子组合优化。</li>
+              </ul>
+
+              <!-- Clean Minimalist Drawdown Comparison Visual -->
+              <div class="dd-compare">
+                <div class="diagram-caption" style="margin-bottom: 8px;" data-i18n="ddCaption">2023.01–2026.07 样本外回测最大回撤对比（非实盘收益）</div>
+                <svg viewBox="0 0 460 72" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Max Drawdown Comparison Chart">
+                  <text x="0" y="18" fill="currentColor" font-size="11" font-family="ui-monospace, monospace">Dynamic Model (+41.33%, Sharpe 1.118)</text>
+                  <rect x="0" y="25" width="98" height="10" rx="2" fill="var(--accent)"/>
+                  <text x="106" y="34" fill="var(--accent)" font-size="11" font-weight="700" font-family="ui-monospace, monospace">-7.01% Max DD</text>
+
+                  <text x="0" y="54" fill="currentColor" fill-opacity="0.65" font-size="11" font-family="ui-monospace, monospace">Buy &amp; Hold Benchmark</text>
+                  <rect x="0" y="60" width="339" height="10" rx="2" fill="currentColor" fill-opacity="0.22"/>
+                  <text x="347" y="69" fill="currentColor" fill-opacity="0.72" font-size="11" font-family="ui-monospace, monospace">-24.24% Max DD</text>
+                </svg>
+              </div>
+            </article>
+
+            <article class="tl-block reveal">
+              <div class="tl-head">
+                <h3 data-i18n="tl3Org">中信期货</h3>
+                <span class="tl-date" data-i18n="tl3Date">2026.01 — 2026.03</span>
+              </div>
+              <p class="tl-role" data-i18n="tl3Role">AI 算法研究员 · 商品期权定价与客户沟通合规审查</p>
+              <ul class="tl-bullets">
+                <li data-i18n="tl3B1">商品期权数据整理：使用 Python 采集并清洗国内商品期权行情与合约要素数据，统一不同交易所的字段口径，构建标准化研究数据集。</li>
+                <li data-i18n="tl3B2">期权定价与波动率曲面：结合二叉树、BAW 与 SVI 方法开展定价与波动率曲面研究，反解隐含波动率，为新型组合保证金计算提供风险度量输入。</li>
+                <li data-i18n="tl3B3">合规风控提示词：面向客户沟通中的潜在违规言论设计提示词和判定逻辑，对齐历史人工评级口径。</li>
+              </ul>
+            </article>
+          </div>
+
+          <aside>
+            <div class="side-box reveal">
+              <h3 data-i18n="eduHeading">教育背景</h3>
+              <p style="font-size: 17px; font-weight: 700; margin: 0 0 4px;" data-i18n="eduSchool">上海交通大学</p>
+              <p style="font-size: 13.8px; color: var(--ink-secondary); margin: 0 0 6px;" data-i18n="eduMajor">金融学 — 计算机科学与技术双学位</p>
+              <p class="mono" style="font-size: 12px; color: var(--ink-muted); margin: 0 0 12px;" data-i18n="eduDate">2024.09 — 2028.06 · 上海</p>
+              <p style="font-size: 13px; color: var(--ink-secondary); margin: 0;" data-i18n="eduCourses">
+                主要课程：机器学习、数据结构与算法、C++ 程序设计、计量经济学、公司金融学、证券投资分析、AI 商业数据分析、高等数学。
+              </p>
+            </div>
+
+            <div class="side-box reveal">
+              <h3 data-i18n="skillsHeading">技术与研究栈</h3>
+              <div class="tag-cloud">
+                <span class="tag">Python</span>
+                <span class="tag">C++</span>
+                <span class="tag">SQL / PostgreSQL</span>
+                <span class="tag">Git</span>
+                <span class="tag">LightGBM / XGBoost</span>
+                <span class="tag">SHAP</span>
+                <span class="tag">因子研究与严格回测</span>
+                <span class="tag">BAW / SVI 期权定价</span>
+                <span class="tag">Codex Skills</span>
+                <span class="tag">faster-whisper</span>
+                <span class="tag">TOEFL 102</span>
+              </div>
+            </div>
+
+            <div class="side-box reveal">
+              <h3 data-i18n="campusHeading">校园与体育</h3>
+              <p style="font-size: 13.2px; color: var(--ink-secondary); margin: 0;" data-i18n="campusDetail">
+                安泰学院体育部部长（首届“纵横杯”足/篮/乒赛事统筹） · 2410 班班长 · 校学生会联络部干事 · 校体育总会干事 · 校阳光排球队队员 · 阳光田径队队员。
+              </p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Competitions (Pruned 2x2 + Footnote) -->
+    <section class="band-compact">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-index" data-i18n="honorsIdx">COMPETITIONS</div>
+            <h2 class="section-title" data-i18n="honorsTitle">代表竞赛成绩</h2>
+          </div>
+        </div>
+
+        <div class="honors-grid">
+          <article class="honor-card reveal">
+            <div>
+              <h3 data-i18n="h1Title">首届中银香港 × 香港大学经管学院财富管理挑战赛</h3>
+              <p data-i18n="h1Desc">基于 AmplifyME 仿真平台，在模拟 1 年（4 季度）跨股、债、黄金与大宗商品配置中实现约 30% 组合收益。</p>
+            </div>
+            <span class="honor-badge" data-i18n="h1Badge">全球 Top 20 · 2026.11</span>
+          </article>
+
+          <article class="honor-card reveal">
+            <div>
+              <h3 data-i18n="h2Title">第十届“安泰杯”上市公司投资分析挑战赛</h3>
+              <p data-i18n="h2Desc">参与撰写宁德时代投资分析报告，拆解动力电池与储能业务量价毛利并完成 FCFE 估值与敏感性分析。</p>
+            </div>
+            <span class="honor-badge" data-i18n="h2Badge">团队金奖 · 2026</span>
+          </article>
+
+          <article class="honor-card reveal">
+            <div>
+              <h3 data-i18n="h3Title">正大杯市场调查与分析大赛（腐皮鸡肉卷渠道策略）</h3>
+              <p data-i18n="h3Desc">担任队长统筹全流程，结合京东评论 LDA 主题建模、SOR/SEM 结构方程、K-means 聚类与 IPA 优先级矩阵输出渠道建议。</p>
+            </div>
+            <span class="honor-badge" data-i18n="h3Badge">上海市一等奖 · 2026</span>
+          </article>
+
+          <article class="honor-card reveal">
+            <div>
+              <h3 data-i18n="h4Title">“智享杯”数据分析大赛（企业 ESG 环境风险预测）</h3>
+              <p data-i18n="h4Desc">担任队长与算法核心，基于 2007–2022 年 A 股面板数据构建特征并优化不平衡分类阈值，测试集 AUC 0.85、F1 0.416，并用 SHAP 解释变量贡献。</p>
+            </div>
+            <span class="honor-badge" data-i18n="h4Badge">AUC 0.85 · 2025.11</span>
+          </article>
+        </div>
+
+        <div class="footnote-strip reveal" data-i18n="honorsFootnote">
+          其他量化模拟赛记录：PandaAI 量化模拟赛（“稳健价值”策略，2026.09/10 相对中证全指月度超额 4.65% / 2.52%）；CrunchDAO Equity Market Neutral #2（美股匿名特征 LightGBM 建模，阶段性最高进入全球 Top 50）。
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div>
+          <strong class="serif" style="font-size: 17px;">龚煦洋 · Shawn Gong</strong>
+          <div class="mono" style="font-size: 12px; color: var(--ink-muted); margin-top: 3px;">
+            gx-yanng@sjtu.edu.cn · Shanghai Jiao Tong University
+          </div>
+        </div>
+        <div class="footer-links">
+          <a href="./index.html" data-i18n="navHome">首页</a>
+          <a href="./projects.html" data-i18n="navProjects">作品与开源</a>
+          <a href="./notes.html" data-i18n="navNotes">思考笔记</a>
+          <a href="https://github.com/Funnyyanng" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span data-i18n="footerNote">由 Codex 与 Antigravity 协同构建 · GitHub Pages 自动部署</span>
+        <span class="course-watermark">《生成式人工智能及编程实践 2026年秋学期》</span>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./assets/data.js"></script>
+  <script src="./assets/app.js"></script>
+</body>
+</html>

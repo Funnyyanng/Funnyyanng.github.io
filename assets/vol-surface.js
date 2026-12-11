@@ -14,6 +14,24 @@
     light: { ink: "#141518", muted: "#6e7482", accent: "#b83b2a", grid: 0.43 },
     dark: { ink: "#efece4", muted: "#a3abbb", accent: "#e05a47", grid: 0.48 }
   };
+  const regimes = {
+    normal: {
+      shortVol: 0.1924, longVol: 0.2254, decay: 2,
+      rho: -0.24, shortRho: -0.10, slope: 0.20, shortSlope: 0.10, smileWidth: 0.16
+    },
+    skew: {
+      shortVol: 0.205, longVol: 0.230, decay: 2,
+      rho: -0.62, shortRho: -0.14, slope: 0.25, shortSlope: 0.13, smileWidth: 0.18
+    },
+    stress: {
+      shortVol: 0.385, longVol: 0.238, decay: 2.9,
+      rho: -0.45, shortRho: -0.12, slope: 0.31, shortSlope: 0.16, smileWidth: 0.18
+    }
+  };
+  const parameterNames = Object.keys(regimes.normal);
+  const buttons = [...document.querySelectorAll(".regime-btn[data-regime]")]
+    .filter(button => Object.hasOwn(regimes, button.dataset.regime));
+  const transitionDuration = 580;
   const view = { width: 400, height: 250 };
   const strikeMin = 0.72;
   const strikeMax = 1.28;
@@ -22,6 +40,8 @@
   const strikeSteps = 36;
   const maturitySteps = 30;
   const floor = -0.22;
+  const minVol = 0.14;
+  const volScale = 4.8;
   const atm = { strike: 1, maturity: 0.50 };
   const nodes = [
     { strike: 0.86, maturity: 0.38 },
@@ -44,25 +64,76 @@
   let height = 0;
   let frame = 0;
   let lastTime;
-  let time = 0;
   let tiltX = 0;
   let tiltY = 0;
   let pointer = null;
   let inView = true;
   let lastReadout = "";
+  let selectedPoint = atm;
+  let activeButton = buttons.find(button => button.classList.contains("active")) ?? buttons[0];
+  let targetParameters = regimes[activeButton?.dataset.regime] ?? regimes.normal;
+  let parameters = targetParameters;
+  let transition;
+
+  function updateButtons() {
+    for (const button of buttons) {
+      const active = button === activeButton;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    }
+  }
+
+  function selectRegime(button) {
+    if (button === activeButton) return;
+    activeButton = button;
+    targetParameters = regimes[button.dataset.regime];
+    transition = motion.matches ? null : { from: parameters, start: performance.now() };
+    if (!transition) parameters = targetParameters;
+    updateButtons();
+    updateReadout();
+    requestDraw();
+  }
+
+  function interpolateRegime(now) {
+    if (!transition) return;
+    const progress = Math.max(0, (now - transition.start) / transitionDuration);
+    if (motion.matches || progress >= 1) {
+      parameters = targetParameters;
+      transition = null;
+      return;
+    }
+
+    const eased = progress * progress * (3 - 2 * progress);
+    parameters = {};
+    for (const name of parameterNames) {
+      const from = transition.from[name];
+      parameters[name] = from + (targetParameters[name] - from) * eased;
+    }
+  }
 
   function volatility(strike, maturity) {
-    // A raw SVI smile in log-moneyness, with parameters varying by maturity.
+    // Raw SVI expressed as total variance divided by maturity, anchored at ATM.
     const k = Math.log(strike);
     const shortEnd = Math.exp(-1.7 * maturity);
-    const level = 0.1924 + 0.033 * (1 - Math.exp(-2 * maturity));
-    const breathe = 0.0016 * Math.sin(time * 0.82 + maturity * 1.4);
-    const rho = -0.35 - 0.14 * shortEnd + 0.13 * tiltX;
-    const slope = 0.20 + 0.10 * shortEnd - 0.035 * tiltY;
-    const smileWidth = 0.16 + 0.04 * maturity;
-    const varianceRate = (level + breathe) ** 2
+    const { shortVol, longVol, decay } = parameters;
+    const atmVol = longVol + (shortVol - longVol) * Math.exp(-decay * maturity);
+    const rho = parameters.rho + parameters.shortRho * shortEnd;
+    const slope = parameters.slope + parameters.shortSlope * shortEnd;
+    const smileWidth = parameters.smileWidth + 0.04 * maturity;
+    const varianceRate = atmVol ** 2
       + slope * (rho * k + Math.hypot(k, smileWidth) - smileWidth);
     return Math.sqrt(varianceRate);
+  }
+
+  function updateReadout() {
+    const { strike, maturity } = selectedPoint;
+    const vol = volatility(strike, maturity);
+    const regime = activeButton ? `${activeButton.textContent.trim()} · ` : "";
+    const label = `${regime}σ(K=${strike.toFixed(2)}, T=${maturity.toFixed(2)}) = ${(vol * 100).toFixed(1)}%`;
+    if (label !== lastReadout) {
+      readout.textContent = label;
+      lastReadout = label;
+    }
   }
 
   function project(point, elevation, camera) {
@@ -79,8 +150,8 @@
   }
 
   function projectSurface(point, camera) {
-    point.vol = volatility(point.strike, point.maturity);
-    return project(point, 0.05 + (point.vol - 0.20) * 8.3, camera);
+    const vol = volatility(point.strike, point.maturity);
+    return project(point, floor + (vol - minVol) * volScale, camera);
   }
 
   function stroke(points, color, opacity, lineWidth, start = 0, end = points.length - 1) {
@@ -172,15 +243,17 @@
     frame = 0;
     if (!inView || document.hidden || !width || !height) return;
 
-    const elapsed = Math.min(40, now - (lastTime ?? now));
+    const elapsed = Math.min(40, now - (lastTime ?? now - 16));
     lastTime = now;
-    if (motion.matches) {
-      tiltX = tiltY = 0;
-    } else {
-      time += elapsed / 1000;
-      const ease = 1 - Math.exp(-elapsed / 155);
-      tiltX += ((pointer ? 2 * pointer.x / width - 1 : 0) - tiltX) * ease;
-      tiltY += ((pointer ? 2 * pointer.y / height - 1 : 0) - tiltY) * ease;
+    interpolateRegime(now);
+    const tiltTargetX = pointer && !motion.matches ? 2 * pointer.x / width - 1 : 0;
+    const tiltTargetY = pointer && !motion.matches ? 2 * pointer.y / height - 1 : 0;
+    const ease = 1 - Math.exp(-elapsed / 155);
+    tiltX += (tiltTargetX - tiltX) * ease;
+    tiltY += (tiltTargetY - tiltY) * ease;
+    if (motion.matches || Math.abs(tiltX - tiltTargetX) + Math.abs(tiltY - tiltTargetY) < 0.002) {
+      tiltX = tiltTargetX;
+      tiltY = tiltTargetY;
     }
 
     const dpr = window.devicePixelRatio || 1;
@@ -205,6 +278,9 @@
     ctx.save();
     ctx.translate(left, top);
     ctx.scale(scale, scale);
+    ctx.beginPath();
+    ctx.rect(0, 0, view.width, view.height);
+    ctx.clip();
     ctx.lineJoin = "round";
     drawAxes(camera, palette);
     for (const row of mesh) {
@@ -214,6 +290,7 @@
     for (const node of nodes) dot(projectSurface(node, camera), 1.85, palette.accent, 0.75);
 
     const selected = selectPoint(camera, scale, left, top);
+    selectedPoint = selected;
     const foot = project({ strike: selected.strike, maturity: selected.maturity }, floor, camera);
     ctx.setLineDash([2, 3]);
     stroke([foot, selected], palette.accent, 0.45, 0.75);
@@ -222,12 +299,8 @@
     dot(selected, 2.7, palette.accent, 1);
     ctx.restore();
 
-    const label = `σ(K=${selected.strike.toFixed(2)}, T=${selected.maturity.toFixed(2)}) = ${(selected.vol * 100).toFixed(1)}%`;
-    if (label !== lastReadout) {
-      readout.textContent = label;
-      lastReadout = label;
-    }
-    if (!motion.matches) requestDraw();
+    updateReadout();
+    if (transition || tiltX !== tiltTargetX || tiltY !== tiltTargetY) requestDraw();
   }
 
   function requestDraw() {
@@ -251,6 +324,7 @@
     const rect = canvas.getBoundingClientRect();
     width = rect.width;
     height = rect.height;
+    pointer = null;
     requestDraw();
   }
 
@@ -261,6 +335,10 @@
       watchPixelRatio();
     }, { once: true });
   }
+
+  for (const button of buttons) button.addEventListener("click", () => selectRegime(button));
+  updateButtons();
+  updateReadout();
 
   canvas.addEventListener("pointermove", event => {
     if (event.pointerType === "touch") return;
@@ -280,8 +358,11 @@
       syncVisibility();
     }).observe(canvas);
   }
-  new MutationObserver(requestDraw).observe(root, {
-    attributes: true, attributeFilter: ["data-theme"]
+  new MutationObserver(() => {
+    updateReadout();
+    requestDraw();
+  }).observe(root, {
+    attributes: true, attributeFilter: ["data-theme", "lang"]
   });
   document.addEventListener("visibilitychange", syncVisibility);
   motion.addEventListener("change", () => {
