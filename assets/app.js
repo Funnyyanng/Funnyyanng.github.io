@@ -37,7 +37,7 @@
     $('lang').ariaLabel=d.switchLanguage;
     $('sound').ariaLabel=t('交互音效','Interaction sounds');
     $('menu').ariaLabel=t('导航','Navigation');
-    $('hint').textContent=scene==='home'?t('点选卡片，探索作品与经历','Pick a card to begin'):t('← → 切换　·　Esc 返回','← → Browse   ·   Esc Back');
+    $('hint').textContent=scene==='home'?t('拖动星球旋转　·　点选卡片探索','Drag to spin　·　Pick a card to explore'):t('← → 切换　·　Esc 返回','← → Browse   ·   Esc Back');
     document.title=(scene==='home'?t('龚煦洋','Portfolio'):current().title)+' · Shawn Gong';
   }
   function home(){
@@ -47,6 +47,7 @@
         <ellipse cx="500" cy="300" rx="452" ry="265" stroke-dasharray="2 7"/>
         <path d="M 12 300 h 14 M 19 293 v 14 M 974 300 h 14 M 981 293 v 14 M 493 589 h 14 M 500 582 v 14"/>
       </svg>
+      <button class="spin" aria-label="${t('旋转星球','Spin the planet')}" data-act="spin"></button>
       <div id="identity"></div>
       ${sections.map(([id,art,name,code],i)=>`<a class="sat s${i}" aria-label="${name}" data-sector="${i}" href="#${id}">
         <span class="pass" aria-hidden="true"><span class="ticket"><small>SG<span>${num(i)}</span></small>${img(art)}<b class="barcode"></b></span>
@@ -59,10 +60,16 @@
     const root=$('identity');
     if(!root)return;
     hover=i;
+    Stage.focus(i,i<0?null:main.querySelector('.s'+i));
     root.innerHTML=i<0?`<small>${t('上海交通大学　/　2028 届','SJTU　/　CLASS OF 2028')}</small><h1>${t('龚煦洋','Shawn Gong')}</h1><b>${t('SHAWN GONG','龚煦洋')}</b><p>${t('金融学 × 计算机科学与技术','Finance × Computer Science')}</p>`:
       `<small>${num(i)} / ${sections[i][3]}</small><h1 class="selected">${sections[i][2]}</h1><p>${sections[i][4]}</p>`;
     main.querySelectorAll('.sat').forEach((el,j)=>el.classList.toggle('lit',i===j));
   }
+  for(const kind of ['pointerover','focusin','pointerout','focusout'])nav.addEventListener(kind,e=>{
+    const link=e.target.closest('a');
+    if(scene!=='home'||!link||e.pointerType==='touch'||link.contains(e.relatedTarget))return;
+    preview(kind==='pointerover'||kind==='focusin'?sections.findIndex(s=>link.hash==='#'+s[0]):-1);
+  });
   function fan(){
     const limit=scene==='notes'?1:2;
     return `<div class="fan">${sets[scene].map((item,i)=>{
@@ -174,7 +181,7 @@
         });
       }
       draw(main);
-      Stage.set(scene);
+      Stage.set(scene,sections.findIndex(s=>s[0]===group()));
       if(prior){
         const focus=prior.startsWith('pick-')?main.querySelector('.primary'):main.querySelector(`[data-act="${prior}"]`);
         (focus||main).focus({preventScroll:true});
@@ -201,7 +208,11 @@
     el?.focus({preventScroll:true});
   }
   function turnTo(i){
-    if(scene==='home')preview(wrap(i));
+    if(scene==='home'){
+      const chosen=wrap(i);
+      main.querySelectorAll('.sat')[chosen].focus({preventScroll:true});
+      if(hover!==chosen)preview(chosen);
+    }
     else go(scene+'/'+wrap(i),true);
   }
   function step(delta){
@@ -260,6 +271,7 @@
     }
     beep();
     const act=el.dataset.act;
+    if(act==='spin'&&!e.detail)Stage.pulse();
     if(act==='prev'||act==='next')step(act==='next'?1:-1);
     if(act?.startsWith('pick-'))turnTo(Number(act.slice(5)));
     if(act==='read'||act==='contact')go(scene+'/'+index+'/'+act);
@@ -269,7 +281,7 @@
   });
   for(const kind of ['pointerover','focusin'])main.addEventListener(kind,e=>{
     const sector=e.target.closest('.sat');
-    if(sector&&e.pointerType!=='touch'&&hover!==+sector.dataset.sector)preview(+sector.dataset.sector);
+    if(sector&&e.pointerType!=='touch'&&!(kind==='pointerover'&&e.buttons)&&hover!==+sector.dataset.sector)preview(+sector.dataset.sector);
   });
   for(const kind of ['pointerout','focusout'])main.addEventListener(kind,e=>{
     const sector=e.target.closest('.sat');
@@ -287,7 +299,7 @@
     if(nav.classList.contains('open'))return;
     if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
       e.preventDefault();step(e.key==='ArrowRight'?1:-1);
-      if(scene==='home')main.querySelectorAll('.sat')[hover].focus({preventScroll:true});
+
     }
     if(e.key==='Enter'&&!e.target.closest('button,a')){
       if(scene==='home'&&hover>=0)go(sections[hover][0]);
@@ -296,7 +308,8 @@
   });
   let pointer,blockUntil=0,wheelAt=-Infinity;
   main.addEventListener('pointerdown',e=>{
-    if(e.isPrimary)pointer={id:e.pointerId,x:e.clientX,y:e.clientY};
+    if(e.target.closest('.spin')&&hover>=0)preview(-1);
+    if(e.isPrimary&&!e.target.closest('.spin'))pointer={id:e.pointerId,x:e.clientX,y:e.clientY};
     else pointer=null;
   });
   main.addEventListener('dragstart',e=>e.preventDefault());
