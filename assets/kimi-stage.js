@@ -378,9 +378,9 @@
     const farTilt = 21 * Math.PI / 180;
     const farHalfWidth = 0.71 * (cardWidth * Math.cos(farTilt) + cardHeight * Math.sin(farTilt)) / 2;
     const spread = Math.min(1, Math.max(0.08, (width / 2 - 10 - farHalfWidth) / 545));
-    const orbitScale = Math.min(1, (width - 20) / 640, (height - 24) / 550);
-    const orbitX = Math.min(440, width * 0.355, (width - 20 - 176 * orbitScale) / 2);
-    const orbitY = Math.min(185, height * 0.35, (height - 16 - 222 * orbitScale) / 2);
+    const orbitScale = Math.min(1, (width - 24) / 620, (height - 20) / 500);
+    const orbitX = Math.min(480, width * 0.375, (width - 24 - 152 * orbitScale) / 2);
+    const orbitY = Math.min(212, height * 0.375, (height - 16 - 176 * orbitScale) / 2);
     const arc = [
       { x: 0, y: -16, scale: 1.06, tilt: 0, opacity: 1, z: 25 },
       { x: 295, y: 24, scale: 0.86, tilt: 11, opacity: 0.94, z: 18 },

@@ -232,10 +232,11 @@ body[data-page="home"]::before {
 
 .orbital-center-readout {
   text-align: center;
-  max-width: min(240px, 42vw);
-  padding: 12px 16px;
-  background: rgba(0, 0, 0, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  max-width: min(220px, 40vw);
+  padding: 11px 16px;
+  background: rgba(0, 0, 0, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.78);
 }
 
 .orbital-center-kicker {
@@ -333,10 +334,10 @@ body[data-page="home"]::before {
 }
 
 .dossier-card.is-orbital {
-  width: 176px;
-  height: 222px;
-  padding: 9px 10px 10px;
-  filter: brightness(0.84);
+  width: 152px;
+  height: 176px;
+  padding: 8px 9px 9px;
+  filter: brightness(0.86);
 }
 
 .dossier-card.is-orbital:hover,
@@ -500,8 +501,19 @@ body[data-page="home"]::before {
   );
 }
 
-.dossier-card.is-orbital .card-origin span {
+.dossier-card.is-orbital .card-origin {
   display: none;
+}
+
+.dossier-card.is-orbital .card-bottom {
+  justify-content: flex-start;
+  padding-top: 6px;
+}
+
+.dossier-card.is-orbital .card-badge-pill {
+  font-size: 9px;
+  padding: 3px 7px;
+  letter-spacing: 0.02em;
 }
 
 /* ==========================================================================
@@ -554,13 +566,15 @@ body[data-page="home"]::before {
 .stage-hint-bar {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
   flex-wrap: wrap;
   justify-content: center;
+  padding: 6px 14px;
+  background: rgba(0, 0, 0, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   font-family: var(--font-mono);
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.56);
-  text-shadow: 0 1px 2px #000;
+  color: rgba(255, 255, 255, 0.8);
   text-align: center;
 }
 
