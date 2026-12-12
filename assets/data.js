@@ -256,9 +256,9 @@ window.SITE_DATA.portfolio = ({t,d,item,ext,jump,repo,diagram,pdf,drawdowns}) =>
       t('我把每周重复更新的 EPFR 跨境资金、全球流动性和股票 ETF 数据接入固定模板。脚本统一日期和单位，更新表格与图表，再把同一批结果写到 Word、PPT 和数据库。','I connected weekly EPFR flows, global liquidity and equity ETF data to a fixed template. Scripts align dates and units, refresh charts and tables, then write the same results to Word, presentation slides and the database.'),
       t('模型根据指标起草说明，我负责核对异常数据。固定模板的每周更新耗时从半天缩短到约一小时，不含专题研究。','A language model drafts the commentary and I check anomalies. The weekly template update went from half a day to about an hour, excluding separate research assignments.')
     ],jump('notes/1/read',t('周报复核流程','Report review'))),
-    item('orbit','GRAVITY.JS',t('个人网站开发','Portfolio website'),t('像素星球渲染与页面导航','Globe rendering and navigation'),[
-      t('首页把屏幕上的像素映射到一个球面，按光照和纹理计算亮度，再用有序抖动把灰度变成疏密不同的黑白点。绕球的曲线由数学函数生成。','The home screen maps pixels onto a sphere, computes lighting and texture, then uses ordered dithering to turn gray values into patterns of black and white. A mathematical function draws the orbiting trace.'),
-      t('章节和卡片序号写进网址。复制一篇笔记的链接就能直达正文。开启系统的减少动态效果选项后，星球会静止，卡片仍然可以用键盘切换。','Section and card numbers live in the URL, so a shared link can open a specific essay. With reduced motion enabled, the globe stays still and keyboard navigation remains available.')
+    item('orbit','GRAVITY.JS',t('个人网站开发','Portfolio website'),t('三维粒子渲染与交互导航','3D particle rendering and navigation'),[
+      t('我用同一组粒子绘制五个板块。选中板块后，每颗粒子都会移向新的坐标，重组成曲面、网络、山脉、书页或排球。','I use a single set of particles for all five sections. Each particle moves to a new position to form a surface, network, mountain range, book or volleyball.'),
+      t('章节和项目序号保存在网址里，方便分享单篇笔记。开启系统的减少动态效果选项后，画面会直接切换，键盘导航仍然可用。','Section and project numbers are part of each URL, so individual notes can be shared. With reduced motion enabled, the scene changes instantly and keyboard navigation remains available.')
     ],repo('Funnyyanng.github.io'))
   ];
   const archive=[1,2,3,5].map((id,i)=>item(
