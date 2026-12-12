@@ -50,15 +50,17 @@
           path:scene+'/'+(item.id??i)+(scene==='about'?'':'/read')});
       });
     }
-    entries.push({section:'about',slot:4,label:zh?'关于我':'About me',title:zh?'联系我':'Contact',sub:mail,
+    entries.push({section:'about',slot:primary.sections.findIndex(([id])=>id==='about'),label:zh?'关于我':'About me',title:zh?'联系我':'Contact',sub:mail,
       path:'about/shawn/contact',fields:['联系我','邮箱','Contact','Email',mail].map(text=>({text,key:fold(text),weight:12}))});
+    entries.sort((a,b)=>a.slot-b.slot);
     return {entries,sections:primary.sections};
   }
   function rank(entries,query,scope){
     const words=[...new Set(query.trim().split(/\s+/).map(fold).filter(Boolean))];
     const results=[];
-    if(!words.length&&(!scope||query.trim()))return {words,results};
+    if(!words.length&&query.trim())return {words,results};
     for(const entry of entries){
+      if(!words.length&&!entry.scene)continue;
       if(scope.startsWith('=')){if(entry.scene!==scope.slice(1))continue;}
       else if(scope&&entry.section!==scope&&entry.scene!==scope)continue;
       let score=0,best=0,excerpt=entry.sub;
@@ -130,9 +132,9 @@
       $('findHelp').textContent=t('↑ ↓ 选择　↵ 打开','↑ ↓ Select   ↵ Open');
     }
     function choose(i,scroll=false){
-      list.children[current]?.setAttribute('aria-selected','false');
+      $('hit-'+current)?.setAttribute('aria-selected','false');
       current=i;
-      const el=list.children[i];
+      const el=$('hit-'+i);
       if(!el){input.removeAttribute('aria-activedescendant');return;}
       el.setAttribute('aria-selected','true');
       input.setAttribute('aria-activedescendant',el.id);
@@ -145,7 +147,15 @@
       const idle=!query&&!scope;
       for(const el of scopes.children)el.setAttribute('aria-pressed',String(el.dataset.scope===scope));
       const rows=document.createDocumentFragment();
+      let target=rows,lastSlot=-1;
       results.forEach(({entry,excerpt},i)=>{
+        if(idle&&entry.slot!==lastSlot){
+          lastSlot=entry.slot;
+          target=document.createElement('div');
+          target.setAttribute('role','group');
+          target.setAttribute('aria-label',catalog.sections[lastSlot][2]);
+          rows.append(target);
+        }
         const row=document.createElement('div');
         row.id='hit-'+i;row.dataset.hit=i;
         row.setAttribute('role','option');row.setAttribute('aria-selected','false');
@@ -153,7 +163,7 @@
         highlight(row.querySelector('strong'),entry.title,ranked.words);
         highlight(row.querySelector('span'),excerpt,ranked.words,true);
         row.querySelector('small').textContent=entry.label;
-        rows.append(row);
+        target.append(row);
       });
       list.replaceChildren(rows);list.scrollTop=0;
       input.setAttribute('aria-expanded',String(!!results.length));
@@ -172,7 +182,7 @@
           suggestions.append(b);
         }
       }
-      $('matchCount').textContent=idle?t('中英文均可搜索','Search in English or Chinese'):
+      $('matchCount').textContent=idle?t('全部内容 · '+results.length+' 条','All work · '+results.length):
         t(results.length+' 条结果',results.length+(results.length===1?' result':' results'));
       $('findHelp').hidden=!results.length;
     }
@@ -183,7 +193,6 @@
       catalog??=build(portfolio,lang,mail);
       scopes.replaceChildren();
       const filters=[['','',t('全部','All')],...catalog.sections];
-      filters.splice(3,0,['skills','','Skills']);
       if(exact){
         const match=filters.findIndex(([id])=>id===initial);
         if(match!==-1)filters.splice(match,1);

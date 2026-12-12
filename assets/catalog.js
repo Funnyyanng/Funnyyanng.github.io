@@ -5,7 +5,7 @@ window.PortfolioCatalog=(()=>{
     archive:['实验原型','Prototypes'],journey:['学习与实践','Experience'],awards:['竞赛','Awards'],
     other:['模拟与调研','Studies'],notes:['研究笔记','Notes'],about:['关于我','About me']
   };
-  const groups={archive:'engineering',skills:'engineering',other:'journey',awards:'journey'};
+  const groups={archive:'engineering',other:'journey',awards:'journey'};
   const tags={'估值':'Valuation','电池':'Batteries','回测':'Backtests','因子':'Factors','选股':'Stock selection','财经视频':'Financial video','数据处理':'Data quality','险资':'Insurance','资产配置':'Allocation','融资':'Margin','风险管理':'Risk','机器学习':'Machine learning','复盘':'Market review','A股':'A-shares','校园':'Campus','自动化':'Automation','流动性':'Liquidity','交互设计':'Interaction','开发':'Development','效率':'Productivity','投研':'Research','金融':'Finance','期权':'Options','竞赛':'Competitions','市场调研':'Surveys','量化':'Quant','消费':'Consumer','交易成本':'Trading costs','体育':'Sports','排球':'Volleyball','演示文稿':'Slides'};
   const key=row=>row.scene+'/'+row.id;
   const route=row=>key(row)+(row.scene==='about'?'':'/read');

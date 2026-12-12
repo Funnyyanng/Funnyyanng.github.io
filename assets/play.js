@@ -9,7 +9,9 @@
   let aim=null,ripple=0,lastMouse,clicks=[],logos=[],saver=false,secret='',night=false;
   const read=(key,def=0)=>{try{return Number(localStorage.getItem('sg-play-'+key))||def;}catch{return def;}};
   const save=(key,val)=>{try{localStorage.setItem('sg-play-'+key,String(val));}catch{}};
-  let mask=read('chapters')&31,best=read('rally');
+  // Keep progress for Research, Engineering, Notes and Journey after promoting Skills.
+  const legacyMask=read('chapters');
+  let mask=read('chapters-v2',legacyMask===31?31:(legacyMask&11)|((legacyMask&4)<<2))&31,best=read('rally');
   const t=(zh,en)=>api.t(zh,en);
   const count=()=>mask.toString(2).replaceAll('0','').length;
   const button=(task,label,cls='')=>`<button class="${cls}" data-play="${task}">${label}</button>`;
@@ -35,7 +37,7 @@
   function visit(i){
     const fresh=i>=0&&!(mask&(1<<i));
     if(fresh){
-      mask|=1<<i;save('chapters',mask);
+      mask|=1<<i;save('chapters-v2',mask);
       signal(mask===31?t('✦　五枚碎片已集齐，点右上角 5/5 查看结局','✦　All five collected. Open 5/5 for the finale'):t('✦　收集到「'+api.sections()[i][2]+'」碎片','✦　'+api.sections()[i][2]+' collected')+'　'+count()+'/5',mask===31?4800:2100);
     }
     meter();wake();

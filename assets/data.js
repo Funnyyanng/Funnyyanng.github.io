@@ -1,4 +1,13 @@
-window.SITE_DATA = {i18n:{
+// Curated references only. Each project keeps its original content and address.
+window.SITE_DATA = {
+  featured: [
+    'research/catl',
+    'research/etf-allocation',
+    'engineering/factor-search',
+    'engineering/uni',
+    'skills/a-share-market'
+  ],
+  i18n:{
   "zh": {
     "switchLanguage": "Switch to English",
     "heroTitle": "龚煦洋 · Shawn Gong",
@@ -14,23 +23,23 @@ window.SITE_DATA = {i18n:{
       [
         "research",
         "drawdown",
-        "投资与量化",
+        "投资研究",
         "RESEARCH",
         "估值、选股与组合风险"
       ],
       [
         "engineering",
         "terminal",
-        "AI 与工程",
+        "工程项目",
         "ENGINEERING",
-        "应用、Skills 与实验原型"
+        "工具、应用与实验原型"
       ],
       [
-        "journey",
-        "peaks",
-        "学习与实践",
-        "JOURNEY",
-        "教育、实习与竞赛"
+        "skills",
+        "nodes",
+        "Skills",
+        "WORKFLOWS",
+        "可复用的 AI 工作流与示例指令"
       ],
       [
         "notes",
@@ -38,6 +47,13 @@ window.SITE_DATA = {i18n:{
         "研究笔记",
         "NOTES",
         "回测、数据处理与复盘"
+      ],
+      [
+        "journey",
+        "peaks",
+        "个人经历",
+        "JOURNEY",
+        "教育、实习与竞赛"
       ],
       [
         "about",
@@ -72,14 +88,14 @@ window.SITE_DATA = {i18n:{
         "terminal",
         "Engineering",
         "ENGINEERING",
-        "Apps, skills and prototypes"
+        "Tools, apps and prototypes"
       ],
       [
-        "journey",
-        "peaks",
-        "Experience",
-        "JOURNEY",
-        "Education, work & competitions"
+        "skills",
+        "nodes",
+        "Skills",
+        "WORKFLOWS",
+        "Reusable AI workflows and sample prompts"
       ],
       [
         "notes",
@@ -87,6 +103,13 @@ window.SITE_DATA = {i18n:{
         "Notes",
         "NOTES",
         "Backtests, data & market reviews"
+      ],
+      [
+        "journey",
+        "peaks",
+        "Journey",
+        "JOURNEY",
+        "Education, work & competitions"
       ],
       [
         "about",

@@ -335,7 +335,7 @@
     anchor,play,paint,resize,
     dragged:()=>skipClick,
     pulse(){if(!skipClick&&!media.matches){burst=1;rate=3;}},
-    focus(i){if(active&&chapter<0){target(i,[8,6,7,4,4][i]||0);play();}},
+    focus(i,total){if(active&&chapter<0){target(i,total);play();}},
     set(scene,id,index,total){
       art=main.querySelector('.art');
       if(!ctx||!lc||!art)return;
