@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>龚煦洋 Shawn Gong | 量化研究 · 策略分析 · AI 工作流</title>
   <meta name="description" content="龚煦洋（Shawn Gong）个人主页：上海交通大学金融学与计算机科学与技术双学位，量化与策略研究、AI Agent 工作流、公开 GitHub 仓库与研究报告展示。" />
   <link rel="stylesheet" href="./assets/styles.css" />
+  <link rel="stylesheet" href="./assets/kimi-stage.css" />
 </head>
 <body data-page="home">
   <header class="site-header">
@@ -28,232 +29,287 @@
           <span class="lang-zh lang-active">中</span><span class="lang-sep">/</span><span class="lang-en">EN</span>
         </button>
         <button id="themeToggle" class="pill-btn" type="button" aria-label="Toggle Theme">
-          <span id="themeIcon">◐</span>
-          <span id="themeLabel" data-i18n="themeDark">终端暗</span>
+          <span id="themeIcon">☼</span>
+          <span id="themeLabel" data-i18n="themeLight">研报白</span>
         </button>
       </div>
     </div>
   </header>
 
   <main>
-    <!-- Hero + SVI Surface -->
-    <section class="hero">
-      <div class="container">
-        <div class="hero-grid">
-          <div>
-            <div class="kicker">
-              <span class="status-dot"></span>
-              <span data-i18n="heroKicker">上海交通大学 · 金融学 &amp; 计算机科学与技术双学位 · 2024–2028</span>
+    <!-- Interactive Spatial Stage (Inspired by careers.kimi.com/campus) -->
+    <section id="kimiStage" class="kimi-stage" data-mode="deck" aria-label="Interactive showcase stage">
+      <canvas id="ditherStageCanvas" aria-hidden="true"></canvas>
+
+      <!-- Top HUD: Mode Switcher + Centered Active Card Stepper -->
+      <div class="stage-hud-top">
+        <div class="stage-mode-group">
+          <button id="modeDeckBtn" class="pixel-outline-btn active" type="button" data-mode-btn="deck" aria-pressed="true" data-i18n="stageDeckBtn">扇形卡片</button>
+          <button id="modeOrbitalBtn" class="pixel-outline-btn" type="button" data-mode-btn="orbital" aria-pressed="false" data-i18n="stageOrbitalBtn">轨道总览</button>
+        </div>
+
+        <div class="stage-title-stepper">
+          <button id="prevCardBtn" class="step-arrow" type="button" aria-label="Previous card">&lt;</button>
+          <div id="activeCardTitle" class="stage-active-banner" aria-live="polite" data-i18n="card1Title">宁德时代投资分析报告</div>
+          <button id="nextCardBtn" class="step-arrow" type="button" aria-label="Next card">&gt;</button>
+        </div>
+
+        <div class="stage-counter" id="stageCounter">01 / 07</div>
+      </div>
+
+      <!-- Center Arena: Fanned Arc Deck / 360° Orbital Ring -->
+      <div class="stage-arena" id="stageArena">
+        <div class="orbital-ring-chrome" aria-hidden="true">
+          <svg class="orbital-ring-svg" viewBox="0 0 430 430" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="215" cy="215" r="198" stroke="#5E5E5E" stroke-width="1.5" stroke-dasharray="140 24 90 24"/>
+            <circle cx="215" cy="215" r="146" stroke="rgba(255,255,255,0.22)" stroke-width="1" stroke-dasharray="4 6"/>
+          </svg>
+          <div class="orbital-center-readout">
+            <div class="orbital-center-kicker" id="orbitalKicker">PDF REPORT · 01</div>
+            <div class="orbital-center-name" id="orbitalName" data-i18n="card1Title">宁德时代投资分析报告</div>
+            <div class="orbital-center-sub" id="orbitalSub" data-i18n="card1Metric">安泰杯 · 团队金奖</div>
+          </div>
+        </div>
+
+        <div class="deck-layer" id="deckLayer">
+          <!-- Card 0: CATL Report -->
+          <article class="dossier-card is-center" data-card-idx="0" data-art="catl" data-href="./docs/catl-investment-report.pdf" data-external="true" data-cta-key="ctaOpenPdf" data-title-key="card1Title" data-metric-key="card1Metric" data-tag-key="card1Tag">
+            <div class="card-band">
+              <span data-i18n="card1Title">宁德时代投资分析报告</span>
+              <span class="card-band-id">01</span>
             </div>
-            <h1 class="hero-title" data-i18n="heroTitle">龚煦洋</h1>
-            <p class="hero-sub" data-i18n="heroSub">Shawn Gong — 策略与量化研究 · AI Agent 工作流</p>
-            <p class="hero-bio" data-i18n="heroBio">
+            <div class="card-middle">
+              <div class="card-art-frame"><canvas class="card-art-canvas" data-art-canvas="catl"></canvas></div>
+              <div class="card-watermark-vert">SHAWN GONG</div>
+            </div>
+            <div class="card-metric-big" data-i18n="card1Metric">安泰杯 · 团队金奖</div>
+            <p class="card-quote" data-i18n="card1Quote">拆解动力电池与储能业务的量价与毛利结构，构建动态 FCFE 估值与敏感性分析；本站提供完整提交版 PDF 直读。</p>
+            <div class="card-bottom">
+              <div class="card-origin">
+                <span data-i18n="cardOriginLabel">来自个人作品档案</span>
+                <strong>&gt; docs/catl.pdf</strong>
+              </div>
+              <span class="card-badge-pill" data-i18n="card1Tag">PDF REPORT</span>
+            </div>
+          </article>
+
+          <!-- Card 1: Zijie Quant -->
+          <article class="dossier-card" data-card-idx="1" data-art="drawdown" data-href="./experience.html" data-external="false" data-cta-key="ctaViewExp" data-title-key="card2Title" data-metric-key="card2Metric" data-tag-key="card2Tag">
+            <div class="card-band">
+              <span data-i18n="card2Title">沪深300 ETF 动态仓位</span>
+              <span class="card-band-id">02</span>
+            </div>
+            <div class="card-middle">
+              <div class="card-art-frame"><canvas class="card-art-canvas" data-art-canvas="drawdown"></canvas></div>
+              <div class="card-watermark-vert">SHAWN GONG</div>
+            </div>
+            <div class="card-metric-big" data-i18n="card2Metric">+41.33% · DD 7.01%</div>
+            <p class="card-quote" data-i18n="card2Quote">紫杰私募量化研究：融合 9:25 集合竞价、期指持仓与基差，2023.01–2026.07 样本外 Sharpe 1.118（买入持有最大回撤 24.24%）。</p>
+            <div class="card-bottom">
+              <div class="card-origin">
+                <span data-i18n="cardOriginLabel">来自个人作品档案</span>
+                <strong>&gt; Zijie Quant</strong>
+              </div>
+              <span class="card-badge-pill" data-i18n="card2Tag">QUANT</span>
+            </div>
+          </article>
+
+          <!-- Card 2: A-Share Codex Skill -->
+          <article class="dossier-card" data-card-idx="2" data-art="terminal" data-href="https://github.com/Funnyyanng/a-share-market-research-skill" data-external="true" data-cta-key="ctaOpenRepo" data-title-key="card3Title" data-metric-key="card3Metric" data-tag-key="card3Tag">
+            <div class="card-band">
+              <span data-i18n="card3Title">A 股投研 Codex Skill</span>
+              <span class="card-band-id">03</span>
+            </div>
+            <div class="card-middle">
+              <div class="card-art-frame"><canvas class="card-art-canvas" data-art-canvas="terminal"></canvas></div>
+              <div class="card-watermark-vert">SHAWN GONG</div>
+            </div>
+            <div class="card-metric-big" data-i18n="card3Metric">Python · 开源仓库</div>
+            <p class="card-quote" data-i18n="card3Quote">面向 Codex 的 A 股多阶段研究工作流，覆盖盘前预案、盘中跟踪、盘后报告与下一交易日观点验证。</p>
+            <div class="card-bottom">
+              <div class="card-origin">
+                <span data-i18n="cardOriginLabel">来自个人作品档案</span>
+                <strong>&gt; GitHub OSS</strong>
+              </div>
+              <span class="card-badge-pill" data-i18n="card3Tag">CODEX SKILL</span>
+            </div>
+          </article>
+
+          <!-- Card 3: Uni AI Agent -->
+          <article class="dossier-card" data-card-idx="3" data-art="agent" data-href="https://dela.changyo.me" data-external="true" data-cta-key="ctaOpenDemo" data-title-key="card4Title" data-metric-key="card4Metric" data-tag-key="card4Tag">
+            <div class="card-band">
+              <span data-i18n="card4Title">Uni · 校园 AI Agent</span>
+              <span class="card-band-id">04</span>
+            </div>
+            <div class="card-middle">
+              <div class="card-art-frame"><canvas class="card-art-canvas" data-art-canvas="agent"></canvas></div>
+              <div class="card-watermark-vert">SHAWN GONG</div>
+            </div>
+            <div class="card-metric-big" data-i18n="card4Metric">TypeScript · 在线可用</div>
+            <p class="card-quote" data-i18n="card4Quote">面向上海交大校园学习场景定制开发的 AI Agent 助手，提供公开 GitHub 仓库与可访问的线上演示站点。</p>
+            <div class="card-bottom">
+              <div class="card-origin">
+                <span data-i18n="cardOriginLabel">来自个人作品档案</span>
+                <strong>&gt; dela.changyo.me</strong>
+              </div>
+              <span class="card-badge-pill" data-i18n="card4Tag">AI AGENT</span>
+            </div>
+          </article>
+
+          <!-- Card 4: Guotai Haitong Strategy & AI -->
+          <article class="dossier-card" data-card-idx="4" data-art="flow" data-href="./experience.html" data-external="false" data-cta-key="ctaViewExp" data-title-key="card5Title" data-metric-key="card5Metric" data-tag-key="card5Tag">
+            <div class="card-band">
+              <span data-i18n="card5Title">国泰海通 · 策略与周报</span>
+              <span class="card-band-id">05</span>
+            </div>
+            <div class="card-middle">
+              <div class="card-art-frame"><canvas class="card-art-canvas" data-art-canvas="flow"></canvas></div>
+              <div class="card-watermark-vert">SHAWN GONG</div>
+            </div>
+            <div class="card-metric-big" data-i18n="card5Metric">半天 → 1 小时</div>
+            <p class="card-quote" data-i18n="card5Quote">参与海内外流动性周报与险资权益组合研究，并将固定模板周报整理为自动化流程，大幅压缩重复搬运耗时。</p>
+            <div class="card-bottom">
+              <div class="card-origin">
+                <span data-i18n="cardOriginLabel">来自个人作品档案</span>
+                <strong>&gt; Guotai Haitong</strong>
+              </div>
+              <span class="card-badge-pill" data-i18n="card5Tag">STRATEGY</span>
+            </div>
+          </article>
+
+          <!-- Card 5: SJTU PRP LLM Tree Search -->
+          <article class="dossier-card" data-card-idx="5" data-art="tree" data-href="./projects.html#research" data-external="false" data-cta-key="ctaViewResearch" data-title-key="card6Title" data-metric-key="card6Metric" data-tag-key="card6Tag">
+            <div class="card-band">
+              <span data-i18n="card6Title">LLM 树搜索因子挖掘</span>
+              <span class="card-band-id">06</span>
+            </div>
+            <div class="card-middle">
+              <div class="card-art-frame"><canvas class="card-art-canvas" data-art-canvas="tree"></canvas></div>
+              <div class="card-watermark-vert">SHAWN GONG</div>
+            </div>
+            <div class="card-metric-big" data-i18n="card6Metric">交大大创 · 项目组长</div>
+            <p class="card-quote" data-i18n="card6Quote">设计因子质量评价体系（单因子预测力、适用环境与样本外增量），衔接大语言模型树搜索做低冗余迭代筛选。</p>
+            <div class="card-bottom">
+              <div class="card-origin">
+                <span data-i18n="cardOriginLabel">来自个人作品档案</span>
+                <strong>&gt; SJTU PRP</strong>
+              </div>
+              <span class="card-badge-pill" data-i18n="card6Tag">RESEARCH</span>
+            </div>
+          </article>
+
+          <!-- Card 6: Douyin Multimodal Pipeline -->
+          <article class="dossier-card" data-card-idx="6" data-art="wave" data-href="./projects.html#research" data-external="false" data-cta-key="ctaViewResearch" data-title-key="card7Title" data-metric-key="card7Metric" data-tag-key="card7Tag">
+            <div class="card-band">
+              <span data-i18n="card7Title">抖音财经多模态数据</span>
+              <span class="card-band-id">07</span>
+            </div>
+            <div class="card-middle">
+              <div class="card-art-frame"><canvas class="card-art-canvas" data-art-canvas="wave"></canvas></div>
+              <div class="card-watermark-vert">SHAWN GONG</div>
+            </div>
+            <div class="card-metric-big" data-i18n="card7Metric">95,556 条 · +98% 吞吐</div>
+            <p class="card-quote" data-i18n="card7Quote">联合主键清洗与 faster-whisper 断点转写，并发优化提升吞吐近一倍；参与 99 股 5,061 行多模态对齐、PCA 与回归。</p>
+            <div class="card-bottom">
+              <div class="card-origin">
+                <span data-i18n="cardOriginLabel">来自个人作品档案</span>
+                <strong>&gt; Multimodal Data</strong>
+              </div>
+              <span class="card-badge-pill" data-i18n="card7Tag">ALT DATA</span>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Bottom Dock: Pixel White CTA + Dots & Interaction Hint -->
+      <div class="stage-hud-bottom">
+        <div class="stage-cta-row">
+          <a id="stageCtaLink" class="pixel-cta-btn" href="./docs/catl-investment-report.pdf" target="_blank" rel="noopener noreferrer">
+            <span id="stageCtaText" data-i18n="ctaOpenPdf">阅读完整 PDF 报告 &gt;</span>
+          </a>
+        </div>
+        <div class="stage-hint-bar">
+          <div class="stage-dots" id="stageDots" role="group" aria-label="Select featured card"></div>
+          <span data-i18n="stageHint">点击两侧卡片、按 ← / → 方向键或切换「轨道总览」浏览</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Compact Below-the-Fold Identity + 3 Subpage Portals -->
+    <section class="mono-band">
+      <div class="container">
+        <div class="mono-identity reveal">
+          <div>
+            <div class="mono-kicker" data-i18n="heroKicker">上海交通大学 · 金融学 &amp; 计算机科学与技术双学位 · 2024–2028</div>
+            <h1 class="mono-headline" data-i18n="heroTitle">龚煦洋 · Shawn Gong</h1>
+            <p class="mono-lead" data-i18n="heroBio">
               我关注量化因子、动态仓位与资本市场策略，也习惯用 AI Agent 和 Codex Skills 整理重复的投研与学习流程。这里按「作品与开源」「履历与竞赛」「思考笔记」分栏收录我的代表成果与公开仓库。
             </p>
-
-            <div class="hero-actions">
-              <a class="btn btn-primary" href="https://github.com/Funnyyanng" target="_blank" rel="noopener noreferrer">
+            <div class="mono-actions">
+              <a class="pixel-outline-btn active" href="https://github.com/Funnyyanng" target="_blank" rel="noopener noreferrer">
                 <span data-i18n="btnGithub">GitHub 主页</span> ↗
               </a>
-              <a class="btn" href="./docs/catl-investment-report.pdf" target="_blank" rel="noopener noreferrer">
+              <a class="pixel-outline-btn" href="./docs/catl-investment-report.pdf" target="_blank" rel="noopener noreferrer">
                 <span data-i18n="btnCatl">宁德时代研报 PDF</span> ↗
               </a>
-              <button id="copyEmailBtn" class="btn" type="button" data-email="gx-yanng@sjtu.edu.cn">
+              <button id="copyEmailBtn" class="pixel-outline-btn" type="button" data-email="gx-yanng@sjtu.edu.cn">
                 <span data-i18n="btnCopyEmail">复制邮箱</span>
               </button>
             </div>
-
-            <div class="hero-meta">
-              <span data-i18n="metaLoc">上海</span>
-              <span>·</span>
-              <span data-i18n="metaLang">TOEFL 102 · 中/英</span>
-              <span>·</span>
-              <span data-i18n="metaFocus">量化研究 · 策略研究 · AI 投研工程</span>
-            </div>
           </div>
 
-          <div class="surface-panel">
-            <div class="surface-top">
-              <span data-i18n="surfaceLabel">SVI IMPLIED VOLATILITY SURFACE</span>
-              <span class="surface-readout" id="surfaceReadout">基准 · σ(K=1.00, T=0.50) = 21.3%</span>
+          <div class="mono-quick-grid">
+            <div class="mono-stat">
+              <div class="mono-stat-k" data-i18n="p1Label">紫杰私募 · 样本外回测</div>
+              <div class="mono-stat-v" data-i18n="p1Val">+41.33%</div>
+              <div class="mono-stat-n" data-i18n="p1Short">Sharpe 1.118 · 回撤 7.01% vs 24.24%</div>
             </div>
-            <div class="surface-canvas-wrap">
-              <canvas id="volSurfaceCanvas" aria-label="Interactive 3D Implied Volatility Surface"></canvas>
+            <div class="mono-stat">
+              <div class="mono-stat-k" data-i18n="p2Label">中银香港 × 港大挑战赛</div>
+              <div class="mono-stat-v" data-i18n="p2Val">Top 20</div>
+              <div class="mono-stat-n" data-i18n="p2Short">AmplifyME 模拟 1 年收益约 30%</div>
             </div>
-            <div class="surface-bottom">
-              <span data-i18n="surfaceHint">移动鼠标或切换市场状态观察曲面变化</span>
-              <div class="regime-group" role="group" aria-label="Volatility surface regime">
-                <button class="regime-btn active" type="button" data-regime="normal" aria-pressed="true" data-i18n="regimeNormal">基准</button>
-                <button class="regime-btn" type="button" data-regime="skew" aria-pressed="false" data-i18n="regimeSkew">偏度</button>
-                <button class="regime-btn" type="button" data-regime="stress" aria-pressed="false" data-i18n="regimeStress">高波</button>
-              </div>
+            <div class="mono-stat">
+              <div class="mono-stat-k" data-i18n="p3Label">抖音财经多模态清洗</div>
+              <div class="mono-stat-v" data-i18n="p3Val">95,556</div>
+              <div class="mono-stat-n" data-i18n="p3Short">并发测试吞吐提升约 98%</div>
+            </div>
+            <div class="mono-stat">
+              <div class="mono-stat-k" data-i18n="p4Label">国泰海通 · AI 周报流程</div>
+              <div class="mono-stat-v" data-i18n="p4Val">半天 → 1h</div>
+              <div class="mono-stat-n" data-i18n="p4Short">数据、制图、报告与入库自动串联</div>
             </div>
           </div>
         </div>
 
-        <!-- Hairline Proof Strip -->
-        <div class="proof-bar reveal">
-          <div class="proof-item">
-            <div class="proof-label" data-i18n="p1Label">紫杰私募 · 样本外回测</div>
-            <div class="proof-val accent" data-scramble="+41.33%" data-i18n="p1Val">+41.33%</div>
-            <div class="proof-note" data-i18n="p1Note">2023.01–2026.07 沪深300 ETF 动态仓位｜Sharpe 1.118｜最大回撤 7.01%（买入持有 24.24%）</div>
-          </div>
-          <div class="proof-item">
-            <div class="proof-label" data-i18n="p2Label">中银香港 × 港大挑战赛</div>
-            <div class="proof-val" data-scramble="Top 20" data-i18n="p2Val">Top 20</div>
-            <div class="proof-note" data-i18n="p2Note">AmplifyME 模拟 1 年多资产配置组合收益约 30%，全球前 20</div>
-          </div>
-          <div class="proof-item">
-            <div class="proof-label" data-i18n="p3Label">抖音财经多模态清洗</div>
-            <div class="proof-val" data-scramble="95,556" data-i18n="p3Val">95,556</div>
-            <div class="proof-note" data-i18n="p3Note">股票-视频关联记录批量处理；60 条并发测试吞吐提升约 98%</div>
-          </div>
-          <div class="proof-item">
-            <div class="proof-label" data-i18n="p4Label">国泰海通 · AI 周报流程</div>
-            <div class="proof-val" data-scramble="半天 → 1h" data-i18n="p4Val">半天 → 1h</div>
-            <div class="proof-note" data-i18n="p4Note">串联数据拉取、制图、Word/PPT 更新与数据库汇总的可复用工作流</div>
-          </div>
-        </div>
-      </div>
-    </section>
+        <!-- 3 Clean Subpage Portals -->
+        <div class="portal-grid reveal">
+          <a class="portal-card" href="./projects.html">
+            <div>
+              <div class="portal-idx">01 / PROJECTS &amp; OSS</div>
+              <h3 data-i18n="navProjects">作品与开源</h3>
+              <p data-i18n="portal1Desc">宁德时代完整 PDF、公开 GitHub 仓库、三项核心研究架构图，以及「更多」折叠归档的早期原型。</p>
+            </div>
+            <span class="portal-link" data-i18n="portalEnter">进入板块 →</span>
+          </a>
 
-    <!-- 01: Editorial Index — Selected Deliverables & Links -->
-    <section class="band">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <div class="section-index" data-i18n="homeWorksIdx">01 / SELECTED ARTIFACTS</div>
-            <h2 class="section-title" data-i18n="homeWorksTitle">代表成果与外链直达</h2>
-          </div>
-          <a class="text-link" href="./projects.html" data-i18n="homeWorksAll">查看全部作品与研究架构 →</a>
-        </div>
+          <a class="portal-card" href="./experience.html">
+            <div>
+              <div class="portal-idx">02 / EXPERIENCE &amp; HONORS</div>
+              <h3 data-i18n="navExperience">履历与竞赛</h3>
+              <p data-i18n="portal2Desc">国泰海通、紫杰私募、中信期货三段实习时间线，交大双学位背景、四项核心竞赛与校园体育。</p>
+            </div>
+            <span class="portal-link" data-i18n="portalEnter">进入板块 →</span>
+          </a>
 
-        <div class="index-list reveal">
-          <div class="index-row">
-            <span class="index-tag" data-i18n="row1Tag">PDF 报告</span>
-            <div class="index-main">
-              <h3 data-i18n="row1Title">第十届“安泰杯”团队金奖 · 宁德时代投资分析报告</h3>
-              <p data-i18n="row1Desc">拆解动力电池与储能业务的量价和毛利结构，建立动态 FCFE 估值模型并检验关键假设敏感性。</p>
+          <a class="portal-card" href="./notes.html">
+            <div>
+              <div class="portal-idx">03 / NOTES &amp; SHARING</div>
+              <h3 data-i18n="navNotes">思考笔记</h3>
+              <p data-i18n="portal3Desc">三篇关于严格回测偏差排查、AI 周报工作流拆分与 9.56 万条另类数据清洗的完整工程复盘。</p>
             </div>
-            <div class="index-actions">
-              <a class="ext-pill primary" href="./docs/catl-investment-report.pdf" target="_blank" rel="noopener noreferrer" data-i18n="row1Btn">阅读 PDF ↗</a>
-            </div>
-          </div>
-
-          <div class="index-row">
-            <span class="index-tag" data-i18n="row2Tag">CODEX SKILL</span>
-            <div class="index-main">
-              <h3 data-i18n="row2Title">a-share-market-research-skill · A 股多阶段投研 Skill</h3>
-              <p data-i18n="row2Desc">面向 Codex 的 Python 投研工作流，覆盖盘前预案、盘中跟踪、盘后总结与次日观点验证。</p>
-            </div>
-            <div class="index-actions">
-              <a class="ext-pill primary" href="https://github.com/Funnyyanng/a-share-market-research-skill" target="_blank" rel="noopener noreferrer" data-i18n="linkRepo">GitHub 仓库 ↗</a>
-            </div>
-          </div>
-
-          <div class="index-row">
-            <span class="index-tag" data-i18n="row3Tag">AI AGENT</span>
-            <div class="index-main">
-              <h3 data-i18n="row3Title">Uni · 面向交大学生的校园学习 AI Agent</h3>
-              <p data-i18n="row3Desc">基于开源框架定制开发的校园学习助手（TypeScript），提供公开源码与在线演示站点。</p>
-            </div>
-            <div class="index-actions">
-              <a class="ext-pill primary" href="https://github.com/Funnyyanng/uni" target="_blank" rel="noopener noreferrer" data-i18n="linkRepo">GitHub 仓库 ↗</a>
-              <a class="ext-pill" href="https://dela.changyo.me" target="_blank" rel="noopener noreferrer" data-i18n="linkLive">在线演示 ↗</a>
-            </div>
-          </div>
-
-          <div class="index-row">
-            <span class="index-tag" data-i18n="row4Tag">量化科研</span>
-            <div class="index-main">
-              <h3 data-i18n="row4Title">交大大创：因子质量评价与 LLM 树搜索因子挖掘（组长）</h3>
-              <p data-i18n="row4Desc">建立单因子有效性、样本外边际贡献与冗余评估框架，连接大语言模型树搜索做迭代筛选。</p>
-            </div>
-            <div class="index-actions">
-              <a class="text-link" href="./projects.html#research" data-i18n="homeWorksAll">查看全部作品与研究架构 →</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 02 & 03: Two-Column Clean Preview (Experience + Notes) -->
-    <section class="band-compact">
-      <div class="container">
-        <div class="home-split">
-          <div class="reveal">
-            <div class="section-head" style="margin-bottom: 18px;">
-              <div>
-                <div class="section-index" data-i18n="homeExpIdx">02 / EXPERIENCE SNAPSHOT</div>
-                <h2 class="section-title" style="font-size: 24px;" data-i18n="homeExpTitle">实习履历概览</h2>
-              </div>
-              <a class="text-link" href="./experience.html" data-i18n="homeExpMore">完整履历与竞赛 →</a>
-            </div>
-
-            <ul class="mini-list">
-              <li>
-                <div class="mini-row-top">
-                  <strong data-i18n="expSnap1Org">国泰海通证券</strong>
-                  <span data-i18n="expSnap1Date">2026.09 — 至今</span>
-                </div>
-                <p data-i18n="expSnap1Desc">策略研究实习生：负责海内外流动性周报指定板块更新、险资权益组合与强平风险研究，以及 AI 周报自动化流程开发。</p>
-              </li>
-              <li>
-                <div class="mini-row-top">
-                  <strong data-i18n="expSnap2Org">上海紫杰私募基金</strong>
-                  <span data-i18n="expSnap2Date">2026.06 — 2026.07</span>
-                </div>
-                <p data-i18n="expSnap2Desc">量化研究员：融合集合竞价、期指会员持仓与基差构建沪深 300 ETF 动态仓位模型，并开展研报因子复现。</p>
-              </li>
-              <li>
-                <div class="mini-row-top">
-                  <strong data-i18n="expSnap3Org">中信期货</strong>
-                  <span data-i18n="expSnap3Date">2026.01 — 2026.03</span>
-                </div>
-                <p data-i18n="expSnap3Desc">AI 算法研究员：标准化国内商品期权数据集，结合二叉树、BAW 与 SVI 反解隐含波动率曲面，并设计合规风控提示词。</p>
-              </li>
-            </ul>
-          </div>
-
-          <div class="reveal">
-            <div class="section-head" style="margin-bottom: 18px;">
-              <div>
-                <div class="section-index" data-i18n="homeNotesIdx">03 / RESEARCH NOTES</div>
-                <h2 class="section-title" style="font-size: 24px;" data-i18n="homeNotesTitle">方法论与实践笔记</h2>
-              </div>
-              <a class="text-link" href="./notes.html" data-i18n="homeNotesMore">进入专栏全文阅读 →</a>
-            </div>
-
-            <ul class="mini-list">
-              <li>
-                <a href="./notes.html#note-backtest">
-                  <div class="mini-row-top">
-                    <strong data-i18n="noteSnap1Title">回测偏差与代理变量复盘</strong>
-                    <span>NOTE 01</span>
-                  </div>
-                  <p data-i18n="noteSnap1Desc">从 A 股多因子 5 代迭代拆解收盘价止盈止损前视偏差、Amihud 的 ST 代理陷阱与样本外验证底线。</p>
-                </a>
-              </li>
-              <li>
-                <a href="./notes.html#note-workflow">
-                  <div class="mini-row-top">
-                    <strong data-i18n="noteSnap2Title">投研周报从半天缩短至 1 小时的做法</strong>
-                    <span>NOTE 02</span>
-                  </div>
-                  <p data-i18n="noteSnap2Desc">以卖方策略周报与 A 股复盘 Skill 为例，总结“确定性脚本负责算、LLM 负责结构归纳”的拆分原则。</p>
-                </a>
-              </li>
-              <li>
-                <a href="./notes.html#note-altdata">
-                  <div class="mini-row-top">
-                    <strong data-i18n="noteSnap3Title">9.56 万条另类数据记录的清洗与续跑</strong>
-                    <span>NOTE 03</span>
-                  </div>
-                  <p data-i18n="noteSnap3Desc">记录抖音财经短视频研究中的联合主键去重、faster-whisper 哈希缓存与滑动窗口限速实践。</p>
-                </a>
-              </li>
-            </ul>
-          </div>
+            <span class="portal-link" data-i18n="portalEnter">进入板块 →</span>
+          </a>
         </div>
       </div>
     </section>
@@ -264,8 +320,8 @@
       <div class="footer-top">
         <div>
           <strong class="serif" style="font-size: 17px;">龚煦洋 · Shawn Gong</strong>
-          <div class="mono" style="font-size: 12px; color: var(--ink-muted); margin-top: 3px;">
-            gx-yanng@sjtu.edu.cn · Shanghai Jiao Tong University
+          <div class="mono" style="font-size: 12px; color: var(--ink-secondary); margin-top: 3px;">
+            gx-yanng@sjtu.edu.cn · Shanghai Jiao Tong University · TOEFL 102
           </div>
         </div>
         <div class="footer-links">
@@ -287,6 +343,6 @@
 
   <script src="./assets/data.js"></script>
   <script src="./assets/app.js"></script>
-  <script src="./assets/vol-surface.js"></script>
+  <script src="./assets/kimi-stage.js"></script>
 </body>
 </html>

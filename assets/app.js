@@ -41,7 +41,7 @@
   }
 
   let language = readPreference(langKey) === "en" ? "en" : "zh";
-  let theme = readPreference(themeKey) === "dark" ? "dark" : "light";
+  let theme = readPreference(themeKey) === "light" ? "light" : "dark";
   const t = key => i18n[language][key] ?? i18n.zh[key];
 
   function renderTheme() {
