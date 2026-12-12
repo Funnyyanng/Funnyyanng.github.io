@@ -57,6 +57,91 @@
     }
 
     const art = {
+      campus() {
+        // A campus gateway framed by two rows of trees.
+        for (let side=0;side<2;side++) {
+          ctx.save();
+          if(side){ctx.translate(96,0);ctx.scale(-1,1);}
+          for(const [x,h] of [[4,26],[11,18],[17,24]]){
+            rect(x,48-h,1,h,150);
+            for(let k=0;k<3;k++) polygon([[x,43-h+k*5],[x-6,54-h+k*5],[x+5,54-h+k*5]],90+40*k);
+          }
+          rect(19,26,16,23,163);rect(22,32,10,17,0);
+          polygon([[14,19],[17,21],[30,19],[35,17],[39,25],[18,25]],235);
+          rect(20,27,13,2,244);rect(32,16,6,34,230);
+          rect(33,24,2,24,35);rect(30,48,10,3,255);
+          ctx.restore();
+        }
+        polygon([[25,9],[32,11],[48,5],[64,11],[71,9],[64,16],[32,16]],247);
+        rect(34,16,28,7,165);rect(36,17,24,5,10);
+        for(let x=40;x<57;x+=5)rect(x,18,3,3,255);
+        line([[3,51],[92,51]],255);
+        for(let y=53;y<60;y+=3)rect(31-(y-53),y,34+(y-53)*2,1,148);
+      },
+      globe() {
+        for(let j=-3;j<=3;j++){
+          const a=j*.36;
+          ctx.strokeStyle=gray(170);ctx.lineWidth=1;
+          ctx.beginPath();ctx.ellipse(48,30+25*Math.sin(a),26*Math.cos(a),2.8*Math.cos(a),0,0,turn);ctx.stroke();
+        }
+        for(const r of [1,10,19,26]){
+          ctx.beginPath();ctx.ellipse(48,30,r,26,0,0,turn);ctx.strokeStyle=gray(r===26?255:147);ctx.stroke();
+        }
+        line([[8,41],[37,18],[59,36],[87,13]],0,5);
+        line([[8,41],[37,18],[59,36],[87,13]],255,1.5);
+        for(const [x,y] of [[8,41],[37,18],[59,36],[87,13]]){node(x,y,5,0);node(x,y,3.5,255);}
+      },
+      track() {
+        for(let n=0;n<6;n++){
+          ctx.beginPath();
+          if(ctx.roundRect)ctx.roundRect(6+n*4,5+n*4,84-n*8,50-n*8,25-n*4);
+          else ctx.ellipse(48,30,42-n*4,25-n*4,0,0,Math.PI*2);
+          ctx.strokeStyle=gray(n===0||n===5?255:165);ctx.lineWidth=1;ctx.stroke();
+        }
+        rect(60,34,2,22,255);
+        for(let i=0;i<5;i++)for(let j=0;j<3;j++)if((i+j)%2===0)rect(62+i*2,34+j*2,2,2,255);
+        for(const [x,y] of [[18,23],[32,15],[21,43],[42,49],[71,16]]){node(x,y,4,0);node(x,y,2.7,255);}
+      },
+      clock() {
+        for(const r of [25,21,17]){
+          ctx.beginPath();ctx.arc(46,30,r,0,turn);ctx.strokeStyle=gray(r===25?255:80);ctx.lineWidth=1.2;ctx.stroke();
+        }
+        for(let j=0;j<12;j++){
+          const a=j*turn/12;
+          node(46+20*Math.cos(a),30+20*Math.sin(a),j%3===0?2.5:1.4,255);
+        }
+        line([[46,13],[46,30],[57,36]],255,2.5);node(46,30,3,255);
+        for(const x of [5,12,77,84]){const y=x%2?25:33;rect(x,y-8,1,21,155);rect(x-2,y,5,7,255);}
+      },
+      report() {
+        polygon([[17,11],[61,11],[61,54],[17,54]],110);
+        rect(23,6,47,46,252);rect(27,10,39,38,0);
+        rect(30,14,17,2,255);rect(30,19,27,1,190);
+        for(let i=0;i<5;i++)rect(31+i*6,41-[8,14,9,12,17][i],4,[8,14,9,12,17][i],112+i*34);
+        rect(30,43,31,1,170);
+        line([[58,43],[82,19]],0,7);
+        line([[58,43],[82,19]],255,4);
+        node(58,43,2,135);
+      },
+      balance() {
+        rect(47,11,3,37,234);rect(35,49,27,3,240);rect(41,46,15,3,143);
+        line([[12,21],[84,9]],245,2);
+        node(48,15,5,245);node(48,15,2.5,0);
+        for(const [x,y] of [[19,20],[77,10]]){
+          line([[x-13,y+19],[x,y],[x+13,y+19]],230,1);
+          polygon([[x-15,y+18],[x+15,y+18],[x+7,y+25],[x-7,y+25]],195);
+          rect(x-14,y+18,28,2,255);
+        }
+      },
+      replay() {
+        for(const x of [3,68]){
+          rect(x,16,25,29,195);rect(x+2,21,21,22,0);
+          for(let j=0;j<3;j++)for(let k=0;k<3;k++)rect(x+4+j*6,24+k*6,4,4,(j+k)%2?130:255);
+        }
+        line([[30,24],[61,24],[55,18]],255,2);
+        line([[64,36],[33,36],[39,42]],255,2);
+      },
+
       orbit() {
         for(let y=-20;y<=20;y++) {
           const w=Math.sqrt(400-y*y);
@@ -108,7 +193,7 @@
       catl() {
         for (let row = 2; row >= 0; row--) {
           for (let col = 0; col < 6; col++) {
-            const x = 8 + col * 12 + (2 - row) * 5;
+            const x = 5 + col * 12 + (2 - row) * 5;
             const y = 17 + row * 11;
             const finish = Math.max(69, 229 - Math.abs(col - row * 1.6 - 0.7) * 42);
             polygon([[x, y], [x + 5, y - 6], [x + 16, y - 6], [x + 11, y]], finish);
@@ -285,7 +370,7 @@
     w=surface.width=Math.round(innerWidth/cell);
     h=surface.height=Math.round(innerHeight/cell);
     cx=w/2;cy=(main.top+main.height*.51)*h/innerHeight;
-    r=Math.min(main.width*(compact()?.266:.154),main.height*.276,212)/cell;
+    r=Math.min(main.width*(compact() ? .266 : .154),main.height*.255,212)/cell;
     buffer=ctx.createImageData(w,h);
     paint();
   }
@@ -294,7 +379,7 @@
     for(let i=0;i<data.length;i+=4){
       data[i]=6;data[i+1]=6;data[i+2]=7;data[i+3]=255;
     }
-    const X=cx+px*4, Y=cy+py*4+zoom*(h*.57+r*.72);
+    const X=cx+px*4, Y=mix(cy,h*.71+r*2.65,zoom)+py*4;
     const R=r*(1+zoom*1.65);
     const put=(a,b,v)=>{
       a=Math.round(a);b=Math.round(b);
@@ -304,7 +389,7 @@
     };
     for(const [a,b,d,p] of stars){
       const dx=a*w+px*d*10,dy=b*h+py*d*9;
-      const v=(50+115*d)*(0.77+0.22*Math.sin(p+clock*d));
+      const v=(45+110*d)*(0.77+0.22*Math.sin(p+clock*d))*(1-zoom*.46)*Math.min(1,.4+Math.min(b,1-b)*6);
       put(dx,dy,v);
       if(d>.968){put(dx-1,dy,v*.6);put(dx+1,dy,v*.6);put(dx,dy-1,v*.6);put(dx,dy+1,v*.6);}
     }
@@ -320,7 +405,7 @@
         const t=texture[row*256+(Math.floor(lon*256)%256)];
         const sun=Math.max(.02,.43*z-.52*u-.68*v);
         const level=Math.max(.025,(.66+t*1.42)*sun+.48*(1-z)**6);
-        const shade=(.21+.79*Math.min(1,Math.abs(v)*2.5))*(1-zoom*.65);
+        const shade=(.16+.84*Math.min(1,Math.abs(v)*1.7))*(1-zoom*.7);
         put(a,b,isWhite(level,a,b)?245*shade:10);
       }
     }
@@ -331,7 +416,7 @@
       const v=.32*Math.sin(a)-u*.29+.037*Math.sin(n)+.021*Math.sin(n*3);
       if(Math.sin(a)<0 && u*u+v*v<1)continue;
       const aX=X+u*R,bY=Y+v*R;
-      const light=(Math.sin(a)>0?175:75)*(1-zoom*.76);
+      const light=(Math.sin(a)>0?196:90)*(1-zoom*.76)*(.4+.6*Math.min(1,Math.abs(u)));
       if(i%5)put(aX,bY,light);
       if(i%6===0){
         const tick=R*.085*(.15+Math.sin(n*2.4)**2);
@@ -364,7 +449,7 @@
     draw:drawCardArt,
     set(name){
       target=name;
-      if(ctx){resize();play();}
+      if(ctx){if(!buffer)resize();play();}
     }
   };
   if(ctx){
