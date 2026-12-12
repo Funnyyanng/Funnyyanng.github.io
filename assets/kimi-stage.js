@@ -1,8 +1,7 @@
 (() => {
   "use strict";
 
-  const stage = document.getElementById("kimiStage");
-  if (!stage) return;
+
 
   const bayer = [
     0, 8, 2, 10,
@@ -58,6 +57,54 @@
     }
 
     const art = {
+      orbit() {
+        for(let y=-20;y<=20;y++) {
+          const w=Math.sqrt(400-y*y);
+          for(let x=-w;x<w;x++) rect(Math.round(48+x),30+y,1,1,180-x*4-y*2);
+        }
+        for(let a=0;a<Math.PI*2;a+=.012){
+          const x=40*Math.cos(a), y=8*Math.sin(a)-x*.37;
+          if(Math.sin(a)>0 || Math.hypot(x,y)>21)rect(Math.round(48+x),Math.round(30+y),1,2,255);
+        }
+      },
+      book() {
+        for (const flip of [false,true]) {
+          ctx.save();
+          if(flip){ctx.translate(96,0);ctx.scale(-1,1);}
+          polygon([[6,13],[46,21],[46,52],[6,44]],155);
+          polygon([[10,7],[46,16],[46,49],[10,40]],255);
+          for(let j=0;j<5;j++)line([[15,14+j*5],[40,20+j*5]],20,1.5);
+          ctx.restore();
+        }
+      },
+      peaks() {
+        polygon([[0,52],[26,20],[36,32],[57,7],[93,52]],150);
+        polygon([[57,7],[44,39],[87,50]],55);
+        polygon([[57,7],[42,25],[53,20],[59,25],[62,19],[74,28]],255);
+        line([[0,54],[29,49],[40,37],[45,40],[62,30],[95,48]],255,2);
+        rect(57,0,1,10,255);rect(58,0,10,5,255);
+      },
+      medal() {
+        polygon([[23,2],[38,2],[54,28],[41,30]],205);
+        polygon([[57,2],[72,2],[55,30],[43,27]],255);
+        for(let r=18;r>0;r--){
+          ctx.fillStyle=gray(r>16?255:r>14?0:178);
+          ctx.beginPath();ctx.arc(48,37,r,0,turn);ctx.fill();
+        }
+        node(48,37,10,0);node(48,37,6,255);
+      },
+      ball() {
+        ctx.save();ctx.translate(48,30);
+        ctx.beginPath();ctx.arc(0,0,26,0,turn);ctx.fillStyle='#fff';ctx.fill();ctx.clip();
+        for(let i=0;i<3;i++){
+          ctx.rotate(turn/3);
+          for(let d=0;d<3;d++){
+            ctx.beginPath();ctx.moveTo(-d*7,0);ctx.quadraticCurveTo(13-d*8,-13,2-d*9,-31);
+            ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.stroke();
+          }
+        }
+        ctx.restore();
+      },
       catl() {
         for (let row = 2; row >= 0; row--) {
           for (let col = 0; col < 6; col++) {
@@ -221,375 +268,108 @@
     return texture;
   }
 
-  function createScene(canvas) {
-    const ctx = canvas.getContext("2d", { alpha: false });
-    if (!ctx) return null;
+  // The sphere is sampled in object space. The moving trace is decorative.
+  const surface = document.getElementById('space');
+  const ctx = surface.getContext('2d', {alpha:false});
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const texture = makeMoonTexture(256,128);
+  const random = randomSequence(947);
+  const stars = Array.from({length:490},()=>[random(),random(),random(),random()*turn]);
+  let target='home', zoom=0, x=0, y=0, px=0, py=0, last=0, clock=0, frame=0;
+  let w,h,cx,cy,r,buffer;
+  const compact=()=>innerWidth<720;
 
-    const textureWidth = 256;
-    const textureHeight = 128;
-    const texture = makeMoonTexture(textureWidth, textureHeight);
-    let image;
-    let voidPixels;
-    let stars;
-
-    function resize(width, height) {
-      const columns = Math.max(1, Math.ceil(width / 4));
-      const rows = Math.max(1, Math.ceil(height / 4));
-      if (image?.width === columns && image.height === rows) return;
-      canvas.width = columns;
-      canvas.height = rows;
-      image = ctx.createImageData(columns, rows);
-      voidPixels = new Uint8ClampedArray(image.data.length);
-      for (let offset = 3; offset < voidPixels.length; offset += 4) voidPixels[offset] = 255;
-
-      const random = randomSequence(64189);
-      const count = Math.min(220, Math.ceil(columns * rows / 335));
-      stars = Array.from({ length: count }, () => ({
-        x: Math.floor(random() * columns),
-        y: Math.floor(random() * rows),
-        light: 36 + random() ** 2 * 120,
-        phase: random() * turn,
-        rate: 0.45 + random() * 1.15
-      }));
+  function resize(){
+    const main=document.getElementById('main').getBoundingClientRect();
+    const cell=Math.max(1.6,Math.min(2.7,innerWidth/525));
+    w=surface.width=Math.round(innerWidth/cell);
+    h=surface.height=Math.round(innerHeight/cell);
+    cx=w/2;cy=(main.top+main.height*.51)*h/innerHeight;
+    r=Math.min(main.width*(compact()?.266:.154),main.height*.276,212)/cell;
+    buffer=ctx.createImageData(w,h);
+    paint();
+  }
+  function paint(){
+    const data=buffer.data;
+    for(let i=0;i<data.length;i+=4){
+      data[i]=6;data[i+1]=6;data[i+2]=7;data[i+3]=255;
     }
-
-    function draw(width, height, arenaCenterY, orbitalMix, seconds) {
-      const { data, width: columns, height: rows } = image;
-      data.set(voidPixels);
-      for (const { x, y, light, phase, rate } of stars) {
-        const offset = (y * columns + x) * 4;
-        const shimmer = light * (0.76 + 0.24 * Math.sin(seconds * rate + phase));
-        data[offset] = data[offset + 1] = data[offset + 2] = shimmer;
-      }
-
-      const deckRadius = Math.min(width * 0.64, height * 0.83);
-      const horizon = Math.min(height * 0.38, deckRadius * 0.83);
-      const lift = 34 * Math.exp(-seconds * 2.6);
-      const centerX = columns / 2;
-      const centerY = mix(height + deckRadius - horizon + lift, arenaCenterY, orbitalMix) * rows / height;
-      const radius = mix(deckRadius, Math.min(154, width * 0.245, height * 0.24), orbitalMix);
-      const radiusX = radius * columns / width;
-      const radiusY = radius * rows / height;
-      const phase = (seconds * 0.013) % 1;
-
-      const left = Math.max(0, Math.floor(centerX - radiusX));
-      const right = Math.min(columns, Math.ceil(centerX + radiusX));
-      const top = Math.max(0, Math.floor(centerY - radiusY));
-      const bottom = Math.min(rows, Math.ceil(centerY + radiusY));
-      for (let y = top; y < bottom; y++) {
-        const ny = (y + 0.5 - centerY) / radiusY;
-        if (Math.abs(ny) >= 1) continue;
-        const textureRow = Math.floor((0.5 + Math.asin(ny) / Math.PI) * textureHeight);
-        for (let x = left; x < right; x++) {
-          const nx = (x + 0.5 - centerX) / radiusX;
-          const depth = 1 - nx * nx - ny * ny;
-          if (depth <= 0) continue;
-          const nz = Math.sqrt(depth);
-          const longitude = 0.5 + Math.atan2(nx, nz) / turn + phase;
-          const textureColumn = Math.floor(longitude * textureWidth) % textureWidth;
-          const terrain = texture[textureRow * textureWidth + textureColumn];
-          const light = Math.max(0, -nx * 0.47 - ny * 0.58 + nz * 0.66);
-          const rim = (1 - nz) ** 6 * light * 0.19;
-          const luminance = 0.02 + light * (0.82 + terrain * 1.17) + rim;
-          const offset = (y * columns + x) * 4;
-          data[offset] = data[offset + 1] = data[offset + 2] = isWhite(luminance, x, y) ? 255 : 0;
-        }
-      }
-      ctx.putImageData(image, 0, 0);
+    const X=cx+px*4, Y=cy+py*4+zoom*(h*.57+r*.72);
+    const R=r*(1+zoom*1.65);
+    const put=(a,b,v)=>{
+      a=Math.round(a);b=Math.round(b);
+      if(a<0||b<0||a>=w||b>=h)return;
+      const i=(b*w+a)*4;
+      data[i]=data[i+1]=data[i+2]=v;
+    };
+    for(const [a,b,d,p] of stars){
+      const dx=a*w+px*d*10,dy=b*h+py*d*9;
+      const v=(50+115*d)*(0.77+0.22*Math.sin(p+clock*d));
+      put(dx,dy,v);
+      if(d>.968){put(dx-1,dy,v*.6);put(dx+1,dy,v*.6);put(dx,dy-1,v*.6);put(dx,dy+1,v*.6);}
     }
-
-    return { resize, draw };
-  }
-
-  const root = document.documentElement;
-  const { i18n } = window.SITE_DATA;
-  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const arena = document.getElementById("stageArena");
-  const cards = [...arena.querySelectorAll(".dossier-card")];
-  const deckButton = document.getElementById("modeDeckBtn");
-  const orbitalButton = document.getElementById("modeOrbitalBtn");
-  const title = document.getElementById("activeCardTitle");
-  const counter = document.getElementById("stageCounter");
-  const ctaLink = document.getElementById("stageCtaLink");
-  const ctaText = document.getElementById("stageCtaText");
-  const orbitalKicker = document.getElementById("orbitalKicker");
-  const orbitalName = document.getElementById("orbitalName");
-  const orbitalSub = document.getElementById("orbitalSub");
-  const dotGroup = document.getElementById("stageDots");
-  const scene = createScene(document.getElementById("ditherStageCanvas"));
-
-  let activeIndex = 0;
-  let mode = "deck";
-  let hoveredCard = null;
-  let inView = false;
-  let frame = 0;
-  let lastFrame;
-  let elapsed = 0;
-  let moonMix = 0;
-  let stageWidth = 0;
-  let stageHeight = 0;
-  let arenaCenterY = 0;
-
-  const wrap = index => (index + cards.length) % cards.length;
-  const ordinal = index => String(index + 1).padStart(2, "0");
-  const translate = key => (root.lang.toLowerCase().startsWith("en") ? i18n.en : i18n.zh)[key];
-
-  function localize(element, key) {
-    element.dataset.i18n = key;
-    const text = translate(key);
-    if (element.textContent !== text) element.textContent = text;
-  }
-
-  function updateOrbitalReadout() {
-    const focusedCard = cards.includes(document.activeElement) ? document.activeElement : null;
-    const card = mode === "orbital" ? (hoveredCard ?? focusedCard ?? cards[activeIndex]) : cards[activeIndex];
-    const { tagKey, titleKey, metricKey, cardIdx } = card.dataset;
-    orbitalKicker.textContent = `${translate(tagKey)} · ${ordinal(Number(cardIdx))}`;
-    localize(orbitalName, titleKey);
-    localize(orbitalSub, metricKey);
-  }
-
-  function updateHud() {
-    const { titleKey, ctaKey, href, external } = cards[activeIndex].dataset;
-    localize(title, titleKey);
-    localize(ctaText, ctaKey);
-    counter.textContent = `${ordinal(activeIndex)} / ${ordinal(cards.length - 1)}`;
-    ctaLink.setAttribute("href", href);
-    ctaLink.setAttribute("target", external === "true" ? "_blank" : "_self");
-    if (external === "true") ctaLink.setAttribute("rel", "noopener noreferrer");
-    else ctaLink.removeAttribute("rel");
-    for (const [index, dot] of dots.entries()) {
-      const label = translate(cards[index].dataset.titleKey);
-      dot.classList.toggle("active", index === activeIndex);
-      dot.setAttribute("aria-pressed", String(index === activeIndex));
-      dot.setAttribute("aria-label", label);
-      cards[index].setAttribute("aria-label", label);
-    }
-    updateOrbitalReadout();
-  }
-
-  function layoutCards() {
-    const width = arena.clientWidth;
-    const height = arena.clientHeight;
-    const orbital = mode === "orbital";
-    const styles = getComputedStyle(arena);
-    const cardWidth = parseFloat(styles.getPropertyValue("--deck-card-width"));
-    const cardHeight = parseFloat(styles.getPropertyValue("--deck-card-height"));
-    const farTilt = 21 * Math.PI / 180;
-    const farHalfWidth = 0.71 * (cardWidth * Math.cos(farTilt) + cardHeight * Math.sin(farTilt)) / 2;
-    const spread = Math.min(1, Math.max(0.08, (width / 2 - 10 - farHalfWidth) / 545));
-    const orbitScale = Math.min(1, (width - 24) / 620, (height - 20) / 500);
-    const orbitX = Math.min(480, width * 0.375, (width - 24 - 152 * orbitScale) / 2);
-    const orbitY = Math.min(212, height * 0.375, (height - 16 - 176 * orbitScale) / 2);
-    const arc = [
-      { x: 0, y: -16, scale: 1.06, tilt: 0, opacity: 1, z: 25 },
-      { x: 295, y: 24, scale: 0.86, tilt: 11, opacity: 0.94, z: 18 },
-      { x: 545, y: 96, scale: 0.71, tilt: 21, opacity: 0.78, z: 10 },
-      { x: 680, y: 160, scale: 0.55, tilt: 28, opacity: 0, z: 1 }
-    ];
-
-    const half = Math.floor(cards.length / 2);
-    for (const [index, card] of cards.entries()) {
-      const offset = wrap(index - activeIndex + half) - half;
-      const distance = Math.abs(offset);
-      const hidden = !orbital && distance === 3;
-      card.classList.toggle("is-orbital", orbital);
-      card.classList.toggle("is-center", distance === 0);
-      card.classList.toggle("is-side", !orbital && distance === 1);
-      card.classList.toggle("is-far", !orbital && distance === 2);
-      card.tabIndex = hidden ? -1 : 0;
-      if (hidden) card.setAttribute("aria-hidden", "true");
-      else card.removeAttribute("aria-hidden");
-      if (distance === 0) card.setAttribute("aria-current", "true");
-      else card.removeAttribute("aria-current");
-      card.style.pointerEvents = hidden ? "none" : "";
-
-      if (orbital) {
-        const angle = index * turn / cards.length - Math.PI / 2;
-        const x = Math.cos(angle) * orbitX;
-        const y = Math.sin(angle) * orbitY;
-        const tilt = Math.cos(angle) * 5;
-        card.style.transform = `translate(${x}px, ${y}px) scale(${orbitScale}) rotate(${tilt}deg)`;
-        card.style.opacity = distance === 0 ? "1" : "0.92";
-        card.style.zIndex = "";
-      } else {
-        const { x, y, scale, tilt, opacity, z } = arc[distance];
-        const side = Math.sign(offset);
-        card.style.transform = `translate(${x * side * spread}px, ${y}px) scale(${scale}) rotate(${tilt * side}deg)`;
-        card.style.opacity = String(opacity);
-        card.style.zIndex = String(z);
+    const phase=clock*.014;
+    for(let b=Math.max(0,Math.floor(Y-R));b<Math.min(h,Y+R);b++){
+      const v=(b-Y)/R;
+      if(Math.abs(v)>1)continue;
+      const row=Math.min(127,Math.floor(128*(.5+Math.asin(v)/Math.PI)));
+      const span=Math.sqrt(1-v*v)*R;
+      for(let a=Math.max(0,Math.ceil(X-span));a<Math.min(w,X+span);a++){
+        const u=(a-X)/R,z=Math.sqrt(Math.max(0,1-u*u-v*v));
+        const lon=.5+Math.atan2(u,z)/turn+phase;
+        const t=texture[row*256+(Math.floor(lon*256)%256)];
+        const sun=Math.max(.02,.43*z-.52*u-.68*v);
+        const level=Math.max(.025,(.66+t*1.42)*sun+.48*(1-z)**6);
+        const shade=(.21+.79*Math.min(1,Math.abs(v)*2.5))*(1-zoom*.65);
+        put(a,b,isWhite(level,a,b)?245*shade:10);
       }
     }
-  }
-
-  function drawScene() {
-    if (!scene || !stageWidth || !stageHeight) return;
-    const progress = motion.matches ? (mode === "orbital" ? 1 : 0) : moonMix;
-    scene.draw(stageWidth, stageHeight, arenaCenterY, progress, motion.matches ? 2 : elapsed);
-  }
-
-  function animate(time) {
-    frame = requestAnimationFrame(animate);
-    const delta = lastFrame === undefined ? 0 : time - lastFrame;
-    if (lastFrame !== undefined && delta < 32) return;
-    lastFrame = time;
-    elapsed += delta / 1000;
-    moonMix = mix(moonMix, mode === "orbital" ? 1 : 0, 1 - Math.exp(-delta / 145));
-    drawScene();
-  }
-
-  function updatePlayback() {
-    const visible = inView && !document.hidden;
-    const playing = visible && !motion.matches;
-    stage.toggleAttribute("data-paused", !playing);
-    if (!scene) return;
-    if (playing) {
-      if (!frame) frame = requestAnimationFrame(animate);
-    } else {
-      cancelAnimationFrame(frame);
-      frame = 0;
-      lastFrame = undefined;
-      if (motion.matches) {
-        moonMix = mode === "orbital" ? 1 : 0;
-        if (visible) drawScene();
+    // A narrow band of trading ticks wraps around the illuminated hemisphere.
+    for(let i=0;i<810;i++){
+      const a=turn*i/810, u=Math.cos(a)*1.52;
+      const n=a*7+clock*.45;
+      const v=.32*Math.sin(a)-u*.29+.037*Math.sin(n)+.021*Math.sin(n*3);
+      if(Math.sin(a)<0 && u*u+v*v<1)continue;
+      const aX=X+u*R,bY=Y+v*R;
+      const light=(Math.sin(a)>0?175:75)*(1-zoom*.76);
+      if(i%5)put(aX,bY,light);
+      if(i%6===0){
+        const tick=R*.085*(.15+Math.sin(n*2.4)**2);
+        for(let j=-tick;j<tick;j++)put(aX,bY+j,light*.68);
       }
     }
+    ctx.putImageData(buffer,0,0);
   }
-
-  function resize() {
-    stageWidth = stage.clientWidth;
-    stageHeight = stage.clientHeight;
-    arenaCenterY = arena.offsetTop + arena.clientHeight / 2;
-    scene?.resize(stageWidth, stageHeight);
-    layoutCards();
-    if (inView && !document.hidden && !frame) drawScene();
+  function loop(time){
+    frame=0;
+    if(document.hidden||reduced.matches)return;
+    const delta=Math.min(60,time-last);
+    if(delta>=32){
+      clock+=delta/1000;last=time;
+      zoom=mix(zoom,target==='home'?0:1,.143);
+      px=mix(px,x,.12);py=mix(py,y,.12);paint();
+    }
+    frame=requestAnimationFrame(loop);
   }
-
-  function select(index, nextMode = mode) {
-    activeIndex = wrap(index);
-    mode = nextMode;
-    hoveredCard = null;
-    stage.dataset.mode = mode;
-    for (const button of [deckButton, orbitalButton]) {
-      const pressed = button.dataset.modeBtn === mode;
-      button.classList.toggle("active", pressed);
-      button.setAttribute("aria-pressed", String(pressed));
-    }
-    layoutCards();
-    if (cards.includes(document.activeElement) && document.activeElement.tabIndex === -1) {
-      cards[activeIndex].focus({ preventScroll: true });
-    }
-    updateHud();
-    if (motion.matches) {
-      moonMix = mode === "orbital" ? 1 : 0;
-      if (inView && !document.hidden) drawScene();
-    }
+  function play(){
+    if(frame)cancelAnimationFrame(frame);
+    if(reduced.matches){zoom=target==='home'?0:1;px=py=0;paint();}
+    else if(!document.hidden)frame=requestAnimationFrame(loop);
   }
-
-  const dots = cards.map((_, index) => {
-    const dot = document.createElement("button");
-    dot.type = "button";
-    dot.className = "stage-dot";
-    dot.addEventListener("click", () => select(index));
-    dotGroup.append(dot);
-    return dot;
+  addEventListener('pointermove',e=>{
+    if(e.pointerType!=='mouse')return;
+    x=e.clientX/innerWidth-.5;y=e.clientY/innerHeight-.5;
   });
-
-  for (const [index, card] of cards.entries()) {
-    card.setAttribute("role", "button");
-    card.querySelector("[data-art-canvas]").setAttribute("aria-hidden", "true");
-    card.addEventListener("click", () => {
-      if (card.tabIndex === -1) return;
-      if (mode === "orbital" || index !== activeIndex) select(index, "deck");
-      else ctaLink.click();
-    });
-    card.addEventListener("keydown", event => {
-      if (event.key !== "Enter" && event.key !== " ") return;
-      event.preventDefault();
-      if (!event.repeat) card.click();
-    });
-    card.addEventListener("pointerenter", event => {
-      if (mode !== "orbital" || event.pointerType === "touch") return;
-      hoveredCard = card;
-      updateOrbitalReadout();
-    });
-    card.addEventListener("pointerleave", () => {
-      if (hoveredCard !== card) return;
-      hoveredCard = null;
-      updateOrbitalReadout();
-    });
-    card.addEventListener("focus", () => {
-      hoveredCard = null;
-      updateOrbitalReadout();
-    });
-  }
-  arena.addEventListener("focusout", event => {
-    if (mode === "orbital" && !cards.includes(event.relatedTarget)) {
-      queueMicrotask(updateOrbitalReadout);
+  window.Stage={
+    draw:drawCardArt,
+    set(name){
+      target=name;
+      if(ctx){resize();play();}
     }
-  });
-
-  deckButton.addEventListener("click", () => select(activeIndex, "deck"));
-  orbitalButton.addEventListener("click", () => select(activeIndex, "orbital"));
-  document.getElementById("prevCardBtn").addEventListener("click", () => select(activeIndex - 1));
-  document.getElementById("nextCardBtn").addEventListener("click", () => select(activeIndex + 1));
-
-  window.addEventListener("keydown", event => {
-    if (!inView || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-    if (event.target.matches?.("input, textarea, select") || event.target.isContentEditable) return;
-    event.preventDefault();
-    const focused = document.activeElement;
-    select(activeIndex + (event.key === "ArrowRight" ? 1 : -1));
-    if (dots.includes(focused)) dots[activeIndex].focus({ preventScroll: true });
-    else if (cards.includes(focused)) cards[activeIndex].focus({ preventScroll: true });
-  });
-
-  let wheelDistance = 0;
-  let lastWheel = -Infinity;
-  let lastStep = -Infinity;
-  arena.addEventListener("wheel", event => {
-    const { deltaX, deltaY, deltaMode, timeStamp } = event;
-    if (event.ctrlKey || Math.abs(deltaX) <= Math.abs(deltaY) * 1.3) return;
-    const pixels = deltaX * (deltaMode === 1 ? 16 : deltaMode === 2 ? arena.clientWidth : 1);
-    if (timeStamp - lastWheel > 140 || Math.sign(pixels) !== Math.sign(wheelDistance)) wheelDistance = 0;
-    lastWheel = timeStamp;
-    if (timeStamp - lastStep < 420) return;
-    wheelDistance += pixels;
-    if (Math.abs(wheelDistance) < 28) return;
-    select(activeIndex + Math.sign(wheelDistance));
-    lastStep = timeStamp;
-    wheelDistance = 0;
-  }, { passive: true });
-
-  function checkVisibility() {
-    const { top, bottom } = stage.getBoundingClientRect();
-    inView = bottom > 0 && top < window.innerHeight;
-    updatePlayback();
+  };
+  if(ctx){
+    addEventListener('resize',resize);
+    document.addEventListener('visibilitychange',play);
+    reduced.addEventListener('change',play);
   }
-
-  new MutationObserver(updateHud).observe(root, { attributes: true, attributeFilter: ["lang"] });
-  if ("ResizeObserver" in window) {
-    const observer = new ResizeObserver(resize);
-    observer.observe(stage);
-    observer.observe(arena);
-  } else {
-    window.addEventListener("resize", resize);
-  }
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver(([entry]) => {
-      inView = entry.isIntersecting;
-      updatePlayback();
-    }).observe(stage);
-  } else {
-    window.addEventListener("scroll", checkVisibility, { passive: true });
-    window.addEventListener("resize", checkVisibility);
-  }
-  document.addEventListener("visibilitychange", updatePlayback);
-  motion.addEventListener("change", updatePlayback);
-
-  for (const canvas of arena.querySelectorAll(".card-art-canvas[data-art-canvas]")) drawCardArt(canvas);
-  resize();
-  select(0);
-  checkVisibility();
 })();
