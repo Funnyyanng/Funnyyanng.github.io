@@ -10,16 +10,16 @@ window.SITE_DATA = { i18n: {
     "c3Cap": "FIG 03 · MULTIMODAL DATA PIPELINE",
     "mp1Tag": "VUE / SPRING",
     "mp1Title": "UniTeam｜校园竞赛与课题组队平台原型（2025.11）",
-    "mp1Desc": "为了让不同专业的同学更容易组队，我用 Vue 3、TypeScript 和 Spring Boot 做了一个组队原型。发起人可以写下还缺哪类队友，同学可以按技能筛选招募信息，直接发消息联系。",
+    "mp1Desc": "我用 Vue 3、TypeScript 和 Spring Boot 开发了校园组队原型，支持发布招募信息、按技能筛选和站内私信。",
     "mp2Tag": "RUST / MAC",
     "mp2Title": "留白｜模块化个人规划工具原型（2026.09）",
     "mp2Desc": "模型先把计划拆成任务，Mac 上的程序再检查先后顺序和时间冲突。原型和源码已归档。",
     "mp3Tag": "AI SKILLS",
-    "mp3Title": "一份投资观点，两组相反的论据",
-    "mp3Desc": "我把资料整理、多空双方质询和演示文稿制作分成三个工具。写下投资判断后，先让持相反观点的一方找出证据最薄弱的环节。",
+    "mp3Title": "投研资料整理、多空分析与演示文稿制作",
+    "mp3Desc": "我开发了三个投研工具，分别用于整理资料、对比多空双方的论据和生成演示文稿。",
     "mp5Tag": "WEB DEPLOY",
     "mp5Title": "六爻 AI 解读网站（2026.03）",
-    "mp5Desc": "一次兴趣使然的网页实验。我把用户输入整理成结构化提示词，接入大模型，再把网站部署到阿里云。",
+    "mp5Desc": "我用结构化提示词将用户输入接入大模型，并将网站部署到阿里云。",
     "tl1Org": "国泰海通证券",
     "tl1Date": "2026.09 — 至今",
     "tl2Org": "上海紫杰私募基金",
@@ -51,7 +51,7 @@ window.SITE_DATA = { i18n: {
     "me3Desc": "我带队收集、清洗消费数据，用 SPSS 分析年轻人购买鱼油的习惯，再结合行业竞争情况讨论产品定位。",
     "me4Tag": "SJTU THINK TANK",
     "me4Title": "上海交通大学 2024 年度“青智”大学生智库研究项目",
-    "me4Desc": "从高中走进大学，新生需要适应哪些数字工具？我参与了这项校内研究，关注同学们的使用习惯，以及学校可以提供哪些帮助。",
+    "me4Desc": "我参与了新生数字工具使用情况调研，分析学生从高中进入大学后的使用习惯和支持需求。",
     "footerNote": "由 Codex 与 Antigravity 协同构建 · GitHub Pages 自动部署",
     "toastCopied": "已复制邮箱：gx-yanng@sjtu.edu.cn",
     "toastCopyFailed": "无法复制，请手动复制：gx-yanng@sjtu.edu.cn"
@@ -66,16 +66,16 @@ window.SITE_DATA = { i18n: {
     "c3Cap": "FIG 03 · MULTIMODAL DATA PIPELINE",
     "mp1Tag": "VUE / SPRING",
     "mp1Title": "UniTeam | Campus Competition & Research Team Prototype (2025.11)",
-    "mp1Desc": "AI-assisted Vue 3 / TypeScript and Spring Boot prototype for cross-disciplinary team formation, skill filtering, recruitment, and in-app messaging.",
+    "mp1Desc": "I built a team formation prototype with Vue 3, TypeScript and Spring Boot. It supports recruitment posts, skill filters and direct messages.",
     "mp2Tag": "RUST / MAC",
     "mp2Title": "Liubai | Modular Personal Planning Prototype (2026.09)",
-    "mp2Desc": "Hybrid scheduling experiment pairing LLM task drafts with local dependency and time-conflict rules; macOS prototype archived for review.",
+    "mp2Desc": "A language model drafts tasks. The macOS app checks dependencies and scheduling conflicts. The prototype and source code are archived.",
     "mp3Tag": "AI SKILLS",
-    "mp3Title": "Subjective Equity Research, Multi-Agent Debate & Slide Skills (2026)",
-    "mp3Desc": "Independently developed modular research/slide Codex skills and a bull-vs-bear roundtable prompt protocol, separate from internship work.",
+    "mp3Title": "Research tools for evidence review, analysis and presentations",
+    "mp3Desc": "I developed three tools to organize research, compare bull and bear cases and generate presentations.",
     "mp5Tag": "WEB DEPLOY",
     "mp5Title": "Liuyao AI Interpretation Web App (2026.03)",
-    "mp5Desc": "Personal end-to-end deployment experiment integrating LLM APIs and structured prompts on Alibaba Cloud.",
+    "mp5Desc": "I connected structured prompts to a language model and deployed the site on Alibaba Cloud.",
     "tl1Org": "Guotai Haitong Securities",
     "tl1Date": "2026.09 — Present",
     "tl2Org": "Shanghai Zijie Private Fund",
@@ -196,69 +196,69 @@ window.SITE_DATA.portfolio = ({t,d,item,ext,jump,repo,diagram,pdf,drawdowns}) =>
   const sections=[
     ['research','drawdown',t('投资与量化','Research'),'RESEARCH',t('估值、选股与组合风险','Valuation, stocks & risk')],
     ['engineering','terminal',t('AI 与工程','Engineering'),'ENGINEERING',t('校园助手与投研工具','Campus & research tools')],
-    ['journey','peaks',t('成长轨迹','Journey'),'JOURNEY',t('从交大课堂到投研一线','Study, work & competitions')],
-    ['notes','book',t('研究手稿','Notes'),'NOTES',t('四篇关于研究取舍的笔记','Four lessons from my work')],
-    ['about','ball',t('关于我','About me'),'ABOUT',t('从课堂到排球场','Two degrees & team sports')]
+    ['journey','peaks',t('学习与实践','Experience'),'JOURNEY',t('教育、实习与竞赛','Education, work & competitions')],
+    ['notes','book',t('研究笔记','Notes'),'NOTES',t('回测、数据处理与复盘','Backtests, data & market reviews')],
+    ['about','ball',t('关于我','About me'),'ABOUT',t('专业、项目与校园生活','Studies, projects & sports')]
   ];
   const research=[
-    item('catl','300750.SZ',t('宁德时代投资研究','CATL equity research'),t('电池卖得更多，现金流呢？','How does growth affect cash flow?'),[
-      t('动力电池与储能业务都在增长，扩产也需要现金。在安泰杯的团队研究中，我们分别估算两项业务的销量、价格和毛利，再把新增投资计入股权自由现金流估值。','Growth in EV batteries and energy storage also requires new investment. For the Antai Cup, our team estimated volumes, prices and margins for each business and accounted for reinvestment in our cash flow to equity valuation.')
+    item('catl','300750.SZ',t('宁德时代投资研究','CATL equity research'),t('动力电池与储能业务预测及估值','Battery forecasts and valuation'),[
+      t('我参与撰写安泰杯团队报告。我们分别预测动力电池和储能电池的销量、价格与毛利，并用股权自由现金流模型估算公司价值。','I co-authored our Antai Cup report on CATL. We forecast sales volumes, prices and gross profit for EV and storage batteries and valued the company using a free cash flow to equity model.')
     ],ext(pdf,t('阅读完整报告','Read the report'))+jump('awards/1/read',t('安泰杯参赛经历','Antai Cup'))),
-    item('drawdown','CSI 300 ETF',t('沪深 300 动态仓位','CSI 300 exposure'),t('仓位随市场调整，回撤如何变化？','How much did drawdown fall?'),[
-      t('我把 9:25 集合竞价、股指期货会员持仓和基差组合成仓位信号，再根据事前波动率限制风险。比较对象是始终持有同一只 ETF。','I combined opening auction data, index futures positions and basis signals, then sized exposure using volatility estimates available before trading. The comparison was holding the same ETF throughout.'),
+    item('drawdown','CSI 300 ETF',t('沪深 300 ETF 动态仓位','CSI 300 ETF strategy'),t('动态调仓与买入持有的回测对比','Dynamic exposure versus buy and hold'),[
+      t('我用 9:25 集合竞价数据、股指期货会员持仓和基差构建调仓信号，根据事前估计的波动率调整 ETF 仓位。','I built allocation signals from the 9:25 opening auction, index futures positions and the futures basis. I sized ETF positions using volatility estimates available before trading.'),
       t('2023 年 1 月至 2026 年 7 月的样本外回测中，动态仓位策略收益为 41.33%，夏普比率为 1.118。最大回撤比买入持有低 17.23 个百分点。','The January 2023 to July 2026 out-of-sample backtest returned 41.33% with a Sharpe ratio of 1.118. Maximum drawdown fell by 17.23 percentage points versus buy and hold.'),
-      t('这组结果衡量的是模拟持有期内的风险。仅凭回撤差，无法区分择时带来的改善和平均仓位较低的影响。','This was a simulation. The drawdown gap alone cannot distinguish timing skill from the effect of lower average exposure.')
-    ],jump('notes/0/read',t('成交时点怎么定','Execution timing')),drawdowns),
-    item('tree','FACTOR SELECTION',t('因子的增量价值','Does a factor add value?'),t('一个好因子，能改善现有组合吗？','Standalone vs. incremental value'),[
-      t('假设两个候选因子的样本外排序能力相近。一个总是选出已有因子偏好的股票，另一个能在原组合失效的市场环境里提供不同的排序。只看单因子成绩，很难区分它们。','Imagine two factors that rank stocks equally well out of sample. One repeatedly picks the stocks the pool already favors. The other ranks them differently when the existing portfolio struggles. Standalone scores miss that distinction.'),
-      t('在大创课题里，我先记录每个因子在哪些市场环境中有效，再固定原有因子池和样本外区间，分别测试加入和不加入候选因子的两种情况。两组结果的差异，就是我想衡量的增量。','My undergraduate research project first checks when a factor works. It then fixes the pool and test period and compares performance with and without the candidate. That second test measures what the candidate contributes.'),
-      t('课题仍在进行，目前重点是检验这套筛选方法。','The project is ongoing. I am testing the selection method.')
+      t('回测未单独区分择时和平均仓位差异对回撤的影响。','The backtest did not isolate the effects of market timing and lower average exposure on drawdown.')
+    ],jump('notes/0/read',t('回测中的成交时点','Execution timing')),drawdowns),
+    item('tree','FACTOR SELECTION',t('因子增量评价','Factor evaluation'),t('单因子表现与组合贡献','Standalone and portfolio performance'),[
+      t('我在大创项目中负责设计因子评价体系，分别检验候选因子在不同市场环境下的选股表现及其对现有组合的贡献。','I lead the design of our undergraduate project’s factor evaluation framework. I test stock selection across market conditions and measure each factor’s contribution to an existing portfolio.'),
+      t('我固定已有因子池和样本外区间，对比加入候选因子前后的组合表现。','I compare portfolios with and without each candidate, keeping the original factor pool and test period fixed.'),
+      t('项目仍在进行，当前工作是验证筛选方法。','The project is ongoing. I am validating the selection method.')
     ],jump('engineering/2/read',t('查看搜索流程','Search implementation'))),
-    item('flow','A-SHARES',t('A 股多因子选股','A-share stock picks'),t('账面收益能在交易中实现吗？','Can the liquidity premium be traded?'),[
-      t('我在五轮选股策略迭代中检验了量价、非流动性和回撤因子。拆开 Amihud 非流动性最高的一组后，我发现里面经常聚集 ST 或接近停牌的股票。','Across five versions of an A-share strategy, I tested price, volume, illiquidity and drawdown factors. The most illiquid Amihud bucket often concentrated in specially treated stocks or names close to suspension.'),
-      t('我把股票池限定为信号时点已知且可交易的标的，调整成交时点并加入费用和滑点，再比较六因子 LightGBM 模型和波动率择时的结果。原始分组里的高收益不能直接当作可交易的收益。','I rebuilt the universe using eligibility known at signal time, changed execution timing and included fees and slippage before evaluating a six-factor LightGBM model and volatility timing. Raw bucket returns overstated what the strategy could capture.')
-    ],jump('notes/0/read',t('读这次回测复盘','Backtest postmortem')),diagram(2)),
-    item('wave','ALT DATA',t('财经视频与个股','Video and stock data'),t('一条视频对应哪只股票？','Which stock does a video describe?'),[
-      t('一条视频可能同时讨论多家公司。研究时要先确定它提到了哪只股票、何时发布，再把同一时点能观察到的多模态特征与股票数据配对。','A video can discuss several companies. To study its relationship with stocks, we need to identify each security and establish when the video became observable.'),
-      t('95,556 条是原始处理环节的股票与视频关联记录。我参与对齐的研究样本覆盖 99 只股票、5,061 行数据，后续使用主成分分析降维，并在回归中采用聚类标准误。两个数字对应不同的观察单位。','The processing pipeline handled 95,556 stock–video links. I helped align a research sample of 5,061 rows across 99 stocks for principal component analysis and regressions with clustered standard errors. The two counts describe different units of observation.')
-    ],jump('engineering/3/read',t('数据如何处理','Data pipeline'))+jump('notes/2/read',t('为什么不能按视频去重','Deduplication notes'))),
-    item('balance','CSI 300 TR',t('险资权益组合','Insurance portfolios'),t('怎样兼顾相对排名与回撤？','Benchmark rank and losses'),[
-      t('同一只组合，在上涨时可能因为仓位偏低而落后，在下跌时又能保住更多本金。如果只看年度排名，很容易忽略这两段经历的差异。','A lower equity allocation can lag in a rally and preserve more capital in a decline. Annual rankings compress both experiences into a single number.'),
-      t('我用沪深 300 全收益指数作为比较基准，滚动考察 3 个月至 10 年的持有期。对每个窗口，同时观察组合自身的回撤和相对排名，尤其关注市场整体快速上涨时两者怎样分化。','I used the CSI 300 Total Return Index as a benchmark over rolling horizons from three months to ten years. I compared drawdowns with relative rankings, focusing on periods when the broad market rallied sharply.')
+    item('flow','A-SHARES',t('A 股多因子选股','A-share stock selection'),t('因子检验与交易成本测算','Factor tests and trading costs'),[
+      t('我在五轮回测中检验了量价、非流动性和回撤因子。按 Amihud 指标分组后，非流动性最高的组别中常出现 ST 股和临近停牌的股票。','I tested price, volume, illiquidity and drawdown factors across five strategy versions. The highest Amihud illiquidity group often included ST stocks and stocks nearing suspension.'),
+      t('我按信号生成时的可交易状态筛选股票，调整成交时点，计入手续费和滑点，再比较六因子 LightGBM 模型与波动率择时策略的回测结果。','I screened for stocks tradable at signal time, adjusted execution timing and included fees and slippage. I then compared a six-factor LightGBM model with a volatility timing strategy.')
+    ],jump('notes/0/read',t('回测方法','Backtest methods')),diagram(2)),
+    item('wave','ALT DATA',t('财经视频与个股','Financial video data'),t('视频特征与股票数据的时间对齐','Matching video features to stock data'),[
+      t('我参与清洗财经视频数据，按股票代码和发布时间将视频特征与股票数据匹配。','I helped clean financial video data and matched video features to stock data by ticker and publication time.'),
+      t('原始数据包含 95,556 条股票与视频关联记录。研究样本覆盖 99 只股票，共 5,061 行。我们用主成分分析降维，并在回归中按股票聚类计算标准误。','The raw data contained 95,556 stock–video links. The research sample comprised 5,061 rows across 99 stocks. We used principal component analysis and regression with standard errors clustered by stock.')
+    ],jump('engineering/3/read',t('数据处理流程','Data pipeline'))+jump('notes/2/read',t('去重规则','Deduplication'))),
+    item('balance','CSI 300 TR',t('险资权益组合','Insurance portfolios'),t('不同持有期的回撤与相对排名','Drawdowns and relative rankings'),[
+      t('我以沪深 300 全收益指数为基准，比较保险资金权益组合在不同持有期内的回撤和相对排名。','I used the CSI 300 Total Return Index as a benchmark to compare drawdowns and relative rankings for insurers’ equity portfolios.'),
+      t('滚动窗口从 3 个月到 10 年，重点分析市场快速上涨期间的组合表现。','I tested rolling periods from three months to ten years, focusing on market rallies.')
     ],jump('journey/4/read',t('国泰海通的研究工作','My role at Guotai Haitong'))),
-    item('terminal','MARGIN RISK',t('融资盘压力','Margin risk'),t('担保比例为何下降？','Debt and collateral buffers'),[
-      t('融资余额描述市场借入了多少钱，维持担保比例描述担保资产相对负债还有多少缓冲。余额相同的两个交易日，如果担保资产的市值不同，风险也可能不同。','Margin balances measure borrowing. The collateral ratio measures the assets backing that debt. Two days with equal borrowing can carry different risks when collateral prices differ.'),
-      t('在融资风险看板里，我把这两条曲线放在一起。担保比例下降时，我会先区分融资增加和资产缩水。市场汇总数据看不到每个账户的负债分布，无法据此精确推算强平规模。','I tracked both measures together to separate rising debt from falling collateral values. Market aggregates hide the distribution across accounts, so they cannot establish an exact liquidation amount.')
+    item('terminal','MARGIN RISK',t('融资风险看板','Margin risk dashboard'),t('融资余额与维持担保比例跟踪','Borrowing and collateral coverage'),[
+      t('我搭建了融资风险看板，跟踪融资余额与维持担保比例，分析融资增加和担保资产市值下降对担保比例的影响。','I built a dashboard to track margin debt and collateral coverage and examine the effects of higher borrowing and falling collateral values.'),
+      t('看板使用市场汇总数据，无法据此精确估算账户强平规模。','Aggregate data cannot establish the exact amount of forced selling across individual accounts.')
     ],jump('journey/4/read',t('相关实习','Related internship'))),
-    item('globe','GLOBAL EQUITIES',t('全球股票多空组合','Global long–short'),t('同一组规则，比较三种模型','Three models, one portfolio rule'),[
+    item('globe','GLOBAL EQUITIES',t('全球股票多空组合','Global long–short'),t('Ridge、LightGBM 与 ResNet 对比','Ridge, LightGBM and ResNet'),[
       t('用 2005 至 2025 年的全球股票月度数据，我比较了 Ridge、LightGBM 和 ResNet。每轮只用此前五年的窗口训练，按预测结果排序。','I compared Ridge, LightGBM and ResNet on monthly global equity data from 2005 to 2025. Each model trained on a rolling five-year window and ranked the stock universe.'),
-      t('三种模型都用相同的建仓方式。排名最高的 75 只等权做多，最低的 75 只等权做空。这样更换模型时，持股数量和权重规则都保持不变。','Each portfolio held the top 75 stocks long and the bottom 75 short, equally weighted within each side. Stock counts and weighting stayed fixed as the model changed.')
+      t('各模型均等权做多排名最高的 75 只股票，等权做空排名最低的 75 只。','Each model held the top 75 stocks long and the bottom 75 short, equally weighted on each side.')
     ],jump('research/3/read',t('对照 A 股研究','A-share study')))
   ];
   const engineering=[
-    item('terminal','MARKET.EXE',t('A 股复盘工具','A-share market replay'),t('复盘时，保留昨天的判断','Replay yesterday’s calls'),[
-      t('收盘后，Python 把行情、涨跌停事件、题材成分和公开消息整理成同一交易日的快照。遇到两个同时走强的题材，程序会把独有成分与交集拆开，避免把同一批股票算成两次扩散。','After the close, Python combines quotes, limit events, theme membership and news in a daily snapshot. For two rising themes, the tool isolates their shared stocks so a single rally is not counted twice.'),
-      t('每次运行留下三份文件。HTML 用来看图，Markdown 用来改稿，JSON 固定当天的名单和对照组。次日复核时直接读回这份名单，避免用今天的赢家改写昨天的判断。','Each run writes an HTML report for charts, Markdown for editing and JSON for the original watchlist and controls. The next session reuses that list so today’s winners cannot rewrite yesterday’s call.')
-    ],market+jump('notes/3/read',t('看一次次日复核','See a replay'))),
-    item('agent','UNI.EXE',t('Uni 校园学习助手','Uni for SJTU'),t('从笔记跳回课堂现场','From slides to lecture playback'),[
-      t('复习一门课时，可以从 Canvas 选取课件，把它加入本地项目，再按章节整理笔记。想核对老师的原话，可以用带时间戳的转写稿跳回对应的视频片段。','A student can choose Canvas slides, add them to a local project and organize notes by chapter. Timestamped transcripts link back to the relevant moment in a lecture.'),
-      t('Uni 基于 Pi 构建。校园功能通过校方接口读取课程、课表与作业，学习任务进入持久队列。应用重启后，用户可以从保存的进度继续处理。','Uni builds on Pi. Campus integrations retrieve courses, schedules and assignments through university interfaces. A persistent task queue lets students resume work after restarting the app.')
+    item('terminal','MARKET.EXE',t('A 股复盘工具','A-share market review'),t('每日行情整理与题材重叠分析','Daily market data and theme overlap'),[
+      t('我用 Python 汇总行情、涨跌停记录、题材成分和公开消息。程序分别统计不同题材的共有股票和独有股票。','I built a Python tool that combines prices, daily limit events, theme constituents and news. It separates stocks shared across themes from those unique to each theme.'),
+      t('工具生成 HTML 图表和 Markdown 报告，并将当日观察名单和对照组保存为 JSON，供次日复核。','The tool generates HTML charts and a Markdown report. It saves the watchlist and comparison groups as JSON for review the next day.')
+    ],market+jump('notes/3/read',t('次日表现对比','Next-day results'))),
+    item('agent','UNI.EXE',t('Uni 校园学习助手','Uni for SJTU'),t('课件管理、课堂转写与视频定位','Course files, transcripts and playback'),[
+      t('我在 Uni 中整合了 Canvas 课件、章节笔记和课堂录像。用户可以点击转写稿中的时间戳，跳转到对应的视频片段。','I integrated Canvas materials, chapter notes and lecture recordings in Uni. Students can select a timestamp in a transcript to play the corresponding video segment.'),
+      t('Uni 基于 Pi 开发，通过学校接口读取课程、课表和作业。任务进度保存在本地，重启后可继续处理。','Built on Pi, Uni retrieves courses, timetables and assignments through university APIs. A persistent queue lets tasks resume after a restart.')
     ],campus),
-    item('tree','FACTOR.EXE',t('因子搜索与剪枝','Factor search and pruning'),t('让回测结果决定下一轮搜索','Feed tests back into search'),[
-      t('大模型提出因子假设、生成代码，回测程序在同一批数据上检验各条分支。我正在把这些步骤接入树搜索，让上一次实验决定下一步往哪里找。','I am building a tree search in which a language model proposes hypotheses and generates factor code. A backtester evaluates branches on the same data and sample splits.'),
-      t('例如，一个因子单独得分很高，却和已有信号高度重合。评价模块把这个结果传回搜索程序，程序就可以把更多尝试留给别的分支。','The evaluator reports standalone performance, market conditions and marginal contribution separately. A high-scoring branch that duplicates an existing signal can receive lower priority in the next round.')
-    ],jump('research/2/read',t('如何判断增量','Evaluation design')),diagram(1)),
+    item('tree','FACTOR.EXE',t('因子搜索与剪枝','Factor search and pruning'),t('大模型生成因子与回测验证','Factor generation and backtesting'),[
+      t('我正在搭建因子挖掘系统。大模型提出假设并生成因子代码，回测程序使用相同的数据和样本区间检验各个候选因子。','I am building a factor discovery system. A language model proposes hypotheses and writes factor code. The system tests candidates on the same data and sample periods.'),
+      t('我正在将单因子表现、适用的市场环境和组合增量贡献接入树搜索，用于调整下一轮的搜索顺序。','I am using standalone performance, market conditions and portfolio contributions to prioritize branches in the next search round.')
+    ],jump('research/2/read',t('因子评价方法','Factor evaluation')),diagram(1)),
     item('wave','PIPELINE.EXE',t('财经视频批处理','Financial video pipeline'),t('断点续跑与并发限速','Resume jobs under rate limits'),[
       t('先按内容哈希复用已有的 faster-whisper 转写，再把任务进度保存到 SQLite。任务中断后，只需要恢复还没完成的部分。','The pipeline reuses faster-whisper transcripts by content hash and saves checkpoints in SQLite. After an interruption, it resumes unfinished work.'),
-      t('24 个线程共享同一个滑动窗口，遇到 429 响应时一起暂停。固定 60 条样本的测试达到约 54 条/分钟，较每分钟 30 次请求的基线提高约 98%。这是小样本吞吐测试。','All 24 threads share one sliding rate limit and pause together after a 429 response. On a fixed 60-item benchmark, throughput reached about 54 items per minute, up roughly 98% from the 30-requests-per-minute configuration.')
-    ],jump('notes/2/read',t('记录怎样去重','Data model'))+jump('research/4/read',t('进入研究样本','Research sample')),diagram(3)),
-    item('report','REPORT.EXE',t('流动性周报自动化','Liquidity report automation'),t('半天的例行更新，缩短到约一小时','Half a day to about one hour'),[
+      t('24 个线程共用一个滑动窗口限速器，收到 429 响应后统一暂停。使用 60 条样本测试时，吞吐量约为每分钟 54 条。','All 24 threads share a sliding-window rate limiter and pause on HTTP 429 responses. The pipeline processed about 54 items per minute in a 60-item test.')
+    ],jump('notes/2/read',t('数据去重','Deduplication'))+jump('research/4/read',t('研究样本','Research sample')),diagram(3)),
+    item('report','REPORT.EXE',t('流动性周报自动化','Liquidity report automation'),t('数据更新、图表生成与人工复核','Data updates, charts and review'),[
       t('我把每周重复更新的 EPFR 跨境资金、全球流动性和股票 ETF 数据接入固定模板。脚本统一日期和单位，更新表格与图表，再把同一批结果写到 Word、PPT 和数据库。','I connected weekly EPFR flows, global liquidity and equity ETF data to a fixed template. Scripts align dates and units, refresh charts and tables, then write the same results to Word, presentation slides and the database.'),
-      t('模型基于算好的指标起草变化说明，异常项由人核对。约一小时是这套固定模板的更新耗时，独立专题研究另计。','A language model drafts commentary from the calculated indicators, and a person checks anomalies. The one-hour figure covers the routine template refresh. Separate research assignments take additional time.')
-    ],jump('notes/1/read',t('哪些步骤保留人工复核','Where people review'))),
-    item('orbit','GRAVITY.JS',t('像素星球的幕后','Drawing this sky'),t('一颗星球，五条浏览路径','Canvas rendering and navigation'),[
+      t('模型根据指标起草说明，我负责核对异常数据。固定模板的每周更新耗时从半天缩短到约一小时，不含专题研究。','A language model drafts the commentary and I check anomalies. The weekly template update went from half a day to about an hour, excluding separate research assignments.')
+    ],jump('notes/1/read',t('周报复核流程','Report review'))),
+    item('orbit','GRAVITY.JS',t('个人网站开发','Portfolio website'),t('像素星球渲染与页面导航','Globe rendering and navigation'),[
       t('首页把屏幕上的像素映射到一个球面，按光照和纹理计算亮度，再用有序抖动把灰度变成疏密不同的黑白点。绕球的曲线由数学函数生成。','The home screen maps pixels onto a sphere, computes lighting and texture, then uses ordered dithering to turn gray values into patterns of black and white. A mathematical function draws the orbiting trace.'),
-      t('章节和卡片序号写进网址。复制一篇手稿的链接就能直达正文。开启系统的减少动态效果选项后，星球会静止，卡片仍然可以用键盘切换。','Section and card numbers live in the URL, so a shared link can open a specific essay. With reduced motion enabled, the globe stays still and keyboard navigation remains available.')
+      t('章节和卡片序号写进网址。复制一篇笔记的链接就能直达正文。开启系统的减少动态效果选项后，星球会静止，卡片仍然可以用键盘切换。','Section and card numbers live in the URL, so a shared link can open a specific essay. With reduced motion enabled, the globe stays still and keyboard navigation remains available.')
     ],repo('Funnyyanng.github.io'))
   ];
   const archive=[1,2,3,5].map((id,i)=>item(
@@ -268,7 +268,7 @@ window.SITE_DATA.portfolio = ({t,d,item,ext,jump,repo,diagram,pdf,drawdowns}) =>
     [d['mp'+id+'Title'],d['mp'+id+'Desc']],i<2?repo(['campus-team-platform','liubai-planner'][i]):''));
   const journey=[
     item('campus','2024.09',d.eduSchool,d.eduMajor,[d.eduDate,
-      t('在安泰读金融的同时，我也学习计算机科学与技术。公司金融和计量经济学让我能提出可检验的问题，数据结构、C++ 和机器学习让我能自己动手做实验。','I study finance and computer science at Shanghai Jiao Tong University. Corporate finance and econometrics help me frame questions I can test. Data structures, C++ and machine learning give me tools to run those tests.')
+      t('我在上海交通大学攻读金融学与计算机科学与技术双学位。主修课程包括公司金融、计量经济学、数据结构、C++ 和机器学习。','I study finance and computer science at Shanghai Jiao Tong University. My coursework includes corporate finance, econometrics, data structures, C++ and machine learning.')
     ],jump('about/2',t('我的校园生活','Campus life'))),
     item('terminal','2026.01',d.tl3Org,t('AI 算法研究员 · 商品期权','AI research · Commodity options'),[d.tl3Date,
       t('我负责把不同交易所的商品期权行情和合约字段整理成可比较的数据集。统一口径后，我用二叉树和 BAW 方法研究定价，并用 SVI 拟合波动率曲面，为组合保证金测算提供输入。','I reconciled commodity option quotes and contract specifications across exchanges. With consistent inputs, I worked on binomial and BAW pricing and fitted SVI volatility surfaces for portfolio margin calculations.'),
@@ -284,11 +284,11 @@ window.SITE_DATA.portfolio = ({t,d,item,ext,jump,repo,diagram,pdf,drawdowns}) =>
       t('每周我负责海内外流动性周报的部分图表和文字，维护股票微观流动性数据库，并协助跨组整理大类资产配置材料。','Each week I prepare charts and commentary for sections of the liquidity report, help maintain an equity liquidity database and contribute to cross-team asset allocation materials.'),
       t('常规更新之外，我研究保险资金的权益组合、跟踪主动管理 ETF 持仓与股指期货信号，并搭建融资风险看板。','Alongside recurring coverage, I studied insurers’ equity portfolios, tracked actively managed ETF holdings and index futures signals, and built a margin risk dashboard.')
     ],jump('research/5/read',t('险资组合','Insurers'))+jump('research/6/read',t('融资风险','Margin risk'))+jump('engineering/4/read',t('周报工具','Reporting'))),
-    item('medal','2026.11',t('四个季度的资产配置','From stocks to allocation'),t('中银香港 × 港大财富管理挑战赛','BOCHK × HKU Wealthathon'),[
-      t('在 AmplifyME 的四个模拟季度中，我们要同时管理股票、债券、黄金和其他大宗商品。看好一项资产只是第一步，还得决定它占多少仓位，以及腾出的资金从哪里来。','Over four simulated quarters on AmplifyME, our team managed equities, bonds, gold and other commodities. Each investment idea needed a portfolio weight and a decision about what to sell to fund it.')
+    item('medal','2026.11',t('多资产组合模拟','Multi-asset simulation'),t('中银香港 × 港大财富管理挑战赛','BOCHK × HKU Wealthathon'),[
+      t('团队在 AmplifyME 平台管理模拟投资组合，连续四个季度调整股票、债券、黄金及其他大宗商品的配置比例。','Our team managed a simulated portfolio on AmplifyME, adjusting allocations to equities, bonds, gold and other commodities over four quarters.')
     ],jump('awards/0/read',t('模拟赛成绩','Simulation result'))),
     item('tree',t('进行中','Now'),t('大学生创新项目','Undergraduate research'),t('项目组长 · AI 因子挖掘','Project lead · Factor discovery'),[
-      t('作为组长，我在设计因子评价体系，并把评价结果接回大模型的树搜索过程。这个项目把我在私募实习中做过的模型验证，变成了每个新候选因子都要经过的一组测试。','As project lead, I am designing factor evaluation tests and feeding them into a language model’s tree search. The project turns validation work from my fund internship into checks that every new factor candidate must pass.')
+      t('我担任项目组长，负责设计股票因子评价体系，并将评价结果用于大模型辅助的因子搜索与剪枝。','I lead the project and design the equity factor evaluation framework. I use the results to guide factor search and pruning with a language model.')
     ],jump('research/2/read',t('评价框架','Evaluation'))+jump('engineering/2/read',t('搜索实现','Implementation')))
   ];
   const awards=[
@@ -302,32 +302,32 @@ window.SITE_DATA.portfolio = ({t,d,item,ext,jump,repo,diagram,pdf,drawdowns}) =>
       [t('量化模拟赛','Quant simulation'),t('美股市场中性建模','Market-neutral modeling'),t('年轻人的养生消费','Young consumers'),t('新生数字适应性','First-year digital skills')][i],
       [d['me'+(i+1)+'Title'],d['me'+(i+1)+'Desc']]));
   const notes=[
-    item('clock','01 · BACKTESTING',t('收盘前的一秒','One second to close'),t('收盘价确定时，那笔交易还来得及吗？','What time was it when the signal became available?'),[
-      [t('同一根 K 线里的两个动作','Two decisions on one bar'),t('我在早期回测里用收盘价判断是否触发止盈止损，又用这个价格成交。把这两步写在同一行很方便，却省略了等待价格确定的那段时间。','In an early backtest I used the closing price to trigger an exit and filled the order at that same close. One line of code silently erased the wait for the price to become known.')],
-      [t('把交易顺序写出来','Reconstructing the order'),t('我把入场移到下一交易日开盘，用盘中最高价和最低价检查触发条件，补上佣金、印花税和滑点。日线仍有局限，如果同一天两个条件都满足，它无法告诉我哪一个先发生。','I moved entries to the next open, checked triggers against intraday highs and lows, and included fees, tax and slippage. A daily bar still cannot tell me which threshold was crossed first if both were hit.')],
-      [t('我现在先问什么','The first question I ask now'),t('先把信号可见、下单和成交三个时点标出来，再看收益曲线。','I mark when the signal was visible, when an order could be placed and when it could fill. Then I look at returns.')]
+    item('clock','01 · BACKTESTING',t('回测成交时点','Trade execution'),t('交易信号与成交时点的设置','Signal and execution timing'),[
+      [t('原始设置','Original setup'),t('早期回测同时用当天收盘价触发止盈止损并模拟成交，未考虑信号确认与下单之间的时间差。','My initial backtest used the closing price both to trigger and fill exits. It did not allow for the time between confirming a signal and placing an order.')],
+      [t('调整方法','Revised setup'),t('我将入场时点移至下一交易日开盘，用日内最高价和最低价检查触发条件，并计入佣金、印花税和滑点。','I moved entries to the next open, checked triggers against daily highs and lows and included commissions, stamp duty and slippage.')],
+      [t('数据限制','Data limitation'),t('同一天触及止盈和止损价时，日线数据无法确定先后顺序。','Daily bars cannot establish which threshold was reached first if both were hit on the same day.')]
     ],jump('research/3/read',t('回到选股研究','Stock selection'))),
-    item('report','02 · AUTOMATION',t('写周报的人','The human edit'),t('周报可以自动更新，哪些判断还得自己做？','What still needs a human review in a weekly report?'),[
-      [t('先看一张图','Start with one chart'),t('如果本周资金流向突然反转，第一件事是检查统计区间和单位。图表一旦取错列，写得再顺的解释也会把人带偏。','When a weekly flow reverses, I check the time window and units first. A polished explanation can hide a chart that simply pulled the wrong column.')],
-      [t('给每一步划边界','Dividing the work'),t('我让脚本负责计算和制图，模型对照结果写出值得注意的变化。至于异常是市场行为、数据问题还是口径变化，我会回到原始表格再判断。','My scripts calculate and chart the data. A model drafts a summary of changes. I return to the source table to decide whether an anomaly came from markets, data quality or a change in definitions.')],
-      [t('最后一次核对','One last check'),t('交稿前，我要能从每个关键判断反查到表格里的数字。找不到依据的句子就先拿掉。','Before handing over a report, I want to trace each key claim to a figure in a table. I leave out claims I cannot support.')]
+    item('report','02 · AUTOMATION',t('流动性周报复核','Weekly report review'),t('流动性周报的更新与复核','Updating and reviewing the weekly liquidity report'),[
+      [t('数据核对','Data checks'),t('我核对原始表格的统计区间、单位和图表引用的数据列。','I check the reporting period, units and source columns for each chart.')],
+      [t('制图与初稿','Charts and draft'),t('脚本计算指标并生成图表，模型根据计算结果起草每周变化说明。','Scripts calculate the indicators and generate charts. A language model drafts a summary of weekly changes.')],
+      [t('异常处理','Reviewing anomalies'),t('我对照原始数据检查异常波动，区分市场变化、数据错误和统计口径调整，删除缺少数据支持的判断。','I check unusual movements against the source tables, distinguish market changes from errors or changes in definitions, and remove unsupported claims.')]
     ],jump('engineering/4/read',t('周报自动化','Report automation'))),
-    item('wave','03 · DATA QUALITY',t('一条视频，两行记录','One video, two rows'),t('一条视频提到两家公司，去重时该留几行？','How many records should survive when a video mentions two firms?'),[
-      [t('先选观察单位','Choose the unit'),t('按视频编号去重，一条提到两家公司的视频就会丢掉一家公司。按股票代码去重，同一天提到同一家公司的多条视频又会合成一条。','Deduplicating by video ID loses one firm in a two-firm video. Deduplicating by ticker collapses separate videos about the same company.')],
-      [t('计算一次，保留两条关联','Transcribe once, keep both links'),t('我用股票代码和视频编号共同标记一条关联。两家公司各留一行，但音频内容相同，只需转写一次。','I use the ticker and video ID together as a key. Each firm gets a row, while identical audio needs just one transcript.')],
-      [t('再回头看数字','Read the count correctly'),t('所以我会把 95,556 写成“股票与视频关联记录”，不能把它当成独立视频的数量。','That is why I call the 95,556 observations stock–video links. The number of distinct videos is a different count.')]
+    item('wave','03 · DATA QUALITY',t('财经视频去重','Video deduplication'),t('财经视频与股票关联记录的去重规则','Deduplicating stock–video records'),[
+      [t('记录单位','Unit of observation'),t('一条视频可能提到多家公司，同一家公司也可能出现在多条视频中。','One video may cover several companies, and each company may appear in several videos.')],
+      [t('去重方法','Matching rules'),t('我用股票代码和视频编号组成联合键，保留每组股票与视频的关联。音频内容相同的记录共用一份转写稿。','I use a composite key of ticker and video ID to retain each stock–video pair. Identical audio shares a single transcript.')],
+      [t('样本统计','Record count'),t('原始数据共 95,556 条股票与视频关联记录。同一视频可对应多条记录。','The raw data contains 95,556 stock–video links. A single video may account for multiple links.')]
     ],jump('engineering/3/read',t('批处理流程','Batch processing'))),
-    item('replay','04 · MARKET REPLAY',t('上涨的落后者','Gaining, yet behind'),t('一组股票涨了 3.43%，为什么还要再看一眼？','Why look twice at a 3.43% gain?'),[
-      [t('先固定昨天的名单','Freeze the watchlist'),t('复盘时，我想知道昨天的二板股今天表现怎样。要是只统计今天继续涨停的股票，那些没有晋级的股票就消失了。','To review yesterday’s second consecutive limit-up stocks, I keep the entire original group. Looking only at names that hit the limit again would remove the failures.')],
-      [t('换一个参照','Change the comparison'),t('在工具收录的 2026 年 11 月 27 日回放里，这组股票收盘涨幅中位数为 3.43%。与全市场等权表现对照，组内超额收益中位数却为 −3.89 个百分点。换成同上市板块比较，仍落后 1.38 个百分点。','In the tool’s 27 November 2026 replay, the group’s median close-to-close gain was 3.43%. Its median excess return was −3.89 percentage points against the equal-weight market and −1.38 points against stocks on the same listing board.')],
-      [t('这次复盘能回答什么','What the replay established'),t('如果只问“涨没涨”，答案是肯定的。可我当初想验证的是，这组股票有没有比大盘更强。现在写下判断时，我会把参照对象也写在旁边。','That day the group rose but lagged both comparisons. I want the benchmark written down alongside the original call so I can judge the claim I actually made.')]
+    item('replay','04 · MARKET REPLAY',t('二板股次日表现','Next-day returns'),t('二板股次日收益与基准对比','Next-day returns after two consecutive limit-up closes'),[
+      [t('样本选择','Sample'),t('我保留前一交易日全部二板股，统计它们在下一交易日的收盘涨跌幅。','I tracked next-day close-to-close returns for all stocks that had closed at their daily upper limit for two consecutive sessions.')],
+      [t('当日收益','Daily return'),t('2026 年 11 月 27 日，样本股票收盘涨幅的中位数为 3.43%。','On 27 November 2026, the median close-to-close return was 3.43%.')],
+      [t('相对收益','Relative returns'),t('以全市场等权收益和同一上市板块收益为基准，样本超额收益的中位数分别为 −3.89 和 −1.38 个百分点。','Median excess returns were −3.89 percentage points against the equal-weight market and −1.38 points against stocks on the same listing board.')]
     ],market+jump('engineering/0/read',t('复盘工具','Market replay tool')))
   ];
   const about=[
-    item('campus','SJTU · 2024 — 2028',t('你好，我是龚煦洋','Hi, I’m Shawn Gong'),t('我在上海交通大学攻读金融学与计算机科学与技术双学位。翻开财报，我想弄懂一家公司靠什么赚钱。合上财报，我有时会写几行代码，把下次还要做的事交给程序。','I study finance and computer science at Shanghai Jiao Tong University. I open an annual report to see how a company makes money. By the time I close it, I often have an idea for a script that could save me time on the next one.'),[],jump('journey/0',t('我的经历','My journey'))),
-    item('agent','INTERESTS',t('灵感常来自一点不便','Small frustrations, useful tools'),t('复习时，我常常记得老师讲过的一句话，却想不起它在整堂课的录像里藏在哪儿。在 Uni 里，点一下转写稿，就能回到那一刻。','Scrolling through slides while scrubbing a lecture recording for one sentence is exactly the kind of frustration that makes me want to build something. One feature I like in Uni lets me jump from the transcript to that moment.'),[],jump('engineering/1/read',t('走进 Uni','Explore Uni'))),
-    item('track','ON CAMPUS',t('和同学一起办一场比赛','Organizing campus sport'),t('我是安泰学院 2410 班的班长，也担任学院体育部部长。和同学们筹办首届“纵横杯”时，我负责协调足球、篮球和乒乓球三项赛事。','I’m the class representative for 2410 and head of the sports department at Antai. For the first Zongheng Cup, I coordinated the football, basketball and table tennis events.'),[],jump('journey/0/read',t('在交大学什么','My studies'))),
-    item('ball','OFF SCREEN',t('换上球鞋以后','On court and on track'),t('我在交大阳光排球队打球，也参加田径队的训练。想聊一场球、一份研究，或是一个还没写下第一行代码的点子，都欢迎给我写信。','I play volleyball and run track at SJTU. Write to me about a match, a research question, or an idea that hasn’t seen its first line of code yet.'),[],'')
+    item('campus','SJTU · 2024 — 2028',t('龚煦洋','Shawn Gong'),t('我在上海交通大学攻读金融学与计算机科学与技术双学位，参与了宁德时代估值、ETF 仓位管理和股票因子研究。','I study finance and computer science at Shanghai Jiao Tong University. My projects include CATL valuation, ETF allocation and equity factor research.'),[],jump('journey/0',t('学习与实践','Experience'))),
+    item('agent','INTERESTS',t('工具开发','Software projects'),t('我开发了 Uni 校园学习助手和 A 股复盘工具，也编写了更新流动性周报的脚本。','I developed Uni, a campus study assistant, and an A-share market review tool. I also wrote scripts to update weekly liquidity reports.'),[],jump('engineering/1/read',t('查看 Uni','View Uni'))),
+    item('track','ON CAMPUS',t('学生工作','Campus roles'),t('我担任安泰学院 2410 班班长和学院体育部部长，参与筹办首届“纵横杯”，负责协调足球、篮球和乒乓球三项赛事。','I represent Class 2410 and head the sports department at Antai. I coordinated football, basketball and table tennis for the first Zongheng Cup.'),[],jump('journey/0/read',t('教育经历','Education'))),
+    item('ball','OFF SCREEN',t('排球与田径','Volleyball and athletics'),t('我在上海交通大学阳光排球队打球，也参加校田径队的训练。','I play on SJTU’s Sunshine volleyball team and train with the university’s track and field team.'),[],'')
   ];
   return {sections,sets:{research,engineering,archive,journey,awards,other,notes,about}};
 };
