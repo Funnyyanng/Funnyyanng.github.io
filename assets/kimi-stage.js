@@ -198,6 +198,9 @@
     const hole=mix(fromHole,shape<0?1:0,s);
     const fx=window.Playground?.effects;
     const force=fx?.gravity??1, diffuse=fx?.diffuse||0;
+    if(shape<0&&fx?.free){
+      sky(0,0);window.Playground.draw(ctx,cx,cy,r,shape);return;
+    }
     sky(hole,scatter);
     data.fill(0);
     const theta=spin+(shape===4?phase*.26:.068*mx),co=cos(theta),si=sin(theta);
@@ -283,11 +286,11 @@
     const play=window.Playground;
     if(document.hidden||play?.effects.blocked||(media.matches&&!play?.moving()))return;
     const elapsed=min(65,now-last);
-    if(elapsed>=(morph<1||drag||burst>0||flip<1?15:31)){
+    if(elapsed>=(morph<1||drag||burst>0||flip<1||play?.effects.free?15:31)){
       last=now;
       if(!document.getElementById('reader').open){
         const dt=elapsed/1000;
-        if(!play?.effects.paused){
+        if(!play?.effects.paused||(play?.effects.free&&(shape>=0||morph<1))){
         play?.tick(dt);
         if(!media.matches){
         time+=dt;phase+=dt*.40*(play?.effects.gravity??1);
@@ -331,7 +334,7 @@
     anchor,play,paint,resize,
     dragged:()=>skipClick,
     pulse(){if(!skipClick&&!media.matches){burst=1;rate=3;}},
-    focus(i){if(active&&chapter<0)target(i,[8,6,7,4,4][i]||0);},
+    focus(i){if(active&&chapter<0){target(i,[8,6,7,4,4][i]||0);play();}},
     set(scene,id,index,total){
       art=main.querySelector('.art');
       if(!ctx||!lc||!art)return;

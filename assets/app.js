@@ -50,7 +50,15 @@
   function home(){
     return `<div class="scene">
       <div id="identity" class="copy"></div>
-      <div class="art"><button class="spin" data-act="spin" aria-label="${t('横拖发射，绕行三圈。按回车试射','Drag to orbit three times. Enter to try a launch')}"></button><small id="flight" aria-live="polite"></small></div>
+      <div class="art"><button class="spin" data-act="spin" aria-label="${t('拖动星体，甩动改变速度。按回车添星，空格暂停，R 重置','Drag or flick bodies. Enter to add, Space to pause, R to reset')}"></button><small id="flight" aria-live="polite"></small>
+        <div class="skies" role="group" aria-label="${t('引力场','Gravity')}">
+          <button data-sky="0">${t('黑洞','Black hole')}</button>
+          <button data-sky="1">${t('双星','Binary')}</button>
+          <button data-sky="2">${t('三体','Three-body')}</button>
+          <button id="skyPause" aria-label="${t('暂停','Pause')}">Ⅱ</button>
+          <button id="skyUndo" aria-label="${t('撤销上一次操作','Undo')}" title="${t('撤销 · Z','Undo · Z')}"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 3 2 8l5 5M2 8h10a5 5 0 0 1 0 10H9"/></svg></button>
+          <button id="skyReset"  aria-label="${t('重置当前轨道','Reset orbits')}" title="${t('重置轨道','Reset orbits')}"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 2v6h6M3 8a7 7 0 1 1 0 5"/></svg></button>
+        </div></div>
     </div>
     <div class="dock">${sections.map(([id,,name,code],i)=>`
       <a class="sat s${i}" href="#${id}" data-sector="${i}" aria-label="${name}">
@@ -60,7 +68,7 @@
   function preview(i){
     const root=$('identity');
     if(!root)return;
-    hover=i;
+    main.classList.toggle('inspecting',i>=0);hover=i;
     Stage.focus(i);
     root.innerHTML=i<0?`
       <small class="kicker">${t('上海交通大学　/　2028 届','SJTU　/　CLASS OF 2028')}</small>
@@ -143,6 +151,7 @@
     if(!same){
       const prior=main.querySelector(':focus')?.dataset.act;
       main.className=scene;
+      if(scene==='home'&&window.Playground?.effects.free)main.classList.add('multi');
       header();
       main.innerHTML=scene==='home'?home():chapter();
       if(scene==='home')preview(-1);
@@ -291,7 +300,7 @@
   let pointer,blockUntil=0,wheelAt=-Infinity;
   main.addEventListener('pointerdown',e=>{
     if(e.target.closest('[data-act=spin]')&&hover>=0)preview(-1);
-    if(e.isPrimary&&!e.target.closest('.spin,.wordmark'))pointer={id:e.pointerId,x:e.clientX,y:e.clientY};
+    if(e.isPrimary&&!e.target.closest('.spin,.wordmark,.skies'))pointer={id:e.pointerId,x:e.clientX,y:e.clientY};
     else pointer=null;
   });
   main.addEventListener('dragstart',e=>e.preventDefault());
