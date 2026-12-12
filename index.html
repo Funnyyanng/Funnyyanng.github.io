@@ -6,8 +6,9 @@
   <meta name="theme-color" content="#070707">
   <title>龚煦洋 · Shawn Gong — Finance × Computer Science</title>
   <meta name="description" content="龚煦洋的个人主页，收录投资与量化研究、软件项目、实习与竞赛经历、研究笔记和校园活动。">
-  <link rel="stylesheet" href="./assets/kimi-stage.css?v=20261212h3">
-  <link rel="stylesheet" href="./assets/styles.css?v=20261212h3">
+  <link rel="stylesheet" href="./assets/kimi-stage.css?v=20261212p1">
+  <link rel="stylesheet" href="./assets/styles.css?v=20261212p1">
+  <link rel="stylesheet" href="./assets/play.css?v=20261212p1">
 </head>
 <body>
   <canvas id="space" aria-hidden="true"></canvas>
@@ -16,9 +17,10 @@
       <svg viewBox="0 0 34 26" width="36" fill="currentColor" aria-hidden="true"><path d="M4 1h15v4H5v5h10v3h3v9h-3v3H0v-4h14v-7H4v-2H1V4h3zM22 1h12v4H23v16h7v-7h-4v-4h8v15H22v-3h-3V4h3z"/></svg>
       <span>Shawn Gong</span>
     </a>
-    <div class="location"><i></i> SHANGHAI <time id="clock"></time></div>
+    <button class="location" id="world"><i></i><span id="city">SHANGHAI</span> <time id="clock"></time></button>
     <nav id="nav"></nav>
     <div class="tools">
+      <button id="explore" aria-haspopup="dialog"></button>
       <button id="sound" aria-pressed="false"><svg width="22" height="18" viewBox="0 0 22 18" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 7v4m4-8v12m5-14v16m5-13v10m4-7v4"/><path class="mute" d="M2 17 20 1" stroke="#060607" stroke-width="4"/><path class="mute" d="M2 17 20 1"/></svg></button>
       <button id="lang">EN</button>
       <button id="menu" aria-expanded="false" aria-controls="nav"><i></i><i></i></button>
@@ -30,10 +32,13 @@
     <div class="contact"><a href="https://github.com/Funnyyanng" target="_blank" rel="noopener">GitHub ↗</a><button id="email">Email ↗</button></div>
   </footer>
   <dialog id="reader" aria-labelledby="paperTitle"></dialog>
+  <dialog id="arcade" aria-labelledby="arcTitle"></dialog>
+  <div id="signal" role="status"></div>
   <div id="toast" role="status"></div>
   <noscript>请启用 JavaScript 浏览交互作品集。<a href="./docs/catl-investment-report.pdf">宁德时代投资分析报告 PDF</a> · gx-yanng@sjtu.edu.cn</noscript>
-  <script src="./assets/data.js?v=20261212h3"></script>
-  <script src="./assets/kimi-stage.js?v=20261212h3"></script>
-  <script src="./assets/app.js?v=20261212h3"></script>
+  <script src="./assets/data.js?v=20261212p1"></script>
+  <script src="./assets/kimi-stage.js?v=20261212p1"></script>
+  <script src="./assets/play.js?v=20261212p1"></script>
+  <script src="./assets/app.js?v=20261212p1"></script>
 </body>
 </html>

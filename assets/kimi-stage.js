@@ -133,7 +133,7 @@
   function resize(){
     if(!ctx||!lc||!art)return;
     const box=art.getBoundingClientRect();
-    ratio=min(1.5,devicePixelRatio||1,2070/innerWidth);
+    ratio=document.body.classList.contains("retro")?.35:min(1.5,devicePixelRatio||1,2070/innerWidth);
     canvas.width=Math.round(innerWidth*ratio);
     const pageHeight=document.body.offsetHeight;
     canvas.style.height=pageHeight+'px';
@@ -196,6 +196,8 @@
     const W=layer.width,H=layer.height,data=buffer.data;
     const s=morph*morph*(3-2*morph),scatter=4*s*(1-s);
     const hole=mix(fromHole,shape<0?1:0,s);
+    const fx=window.Playground?.effects;
+    const force=fx?.gravity??1, diffuse=fx?.diffuse||0;
     sky(hole,scatter);
     data.fill(0);
     const theta=spin+(shape===4?phase*.26:.068*mx),co=cos(theta),si=sin(theta);
@@ -229,16 +231,26 @@
         l=mix(saved[i+3],l,s)*(1-.38*scatter);
       }
       pos[i]=x;pos[i+1]=y;pos[i+2]=z;pos[i+3]=l;
+      if(fx&&shape<0){
+        const dx=fx.x-x,dy=fx.y-y;
+        const pull=fx.pull*force*.031/(dx*dx+dy*dy+.062);
+        x+=dx*pull;y+=dy*pull;
+        const disturbance=fx.shake*.22+diffuse;
+        x+=disturbance*(B[i]-.5)*2;
+        y+=disturbance*(B[i+1]-.5)*2;
+        const scale=1+fx.wave*(.35+B[i]*.95)-fx.charge*.26;
+        x*=scale;y*=scale;
+      }
       const k=r*(1+burst*B[i+1]*.43);
       const px=W*.5+x*k,py=H*.5+y*k;
       const ix=Math.floor(px),iy=Math.floor(py);
       if(ix<1||ix>=W-2||iy<1||iy>=H-2)continue;
-      const o=(iy*W+ix)*4+3,fx=px-ix,fy=py-iy;
+      const o=(iy*W+ix)*4+3,fracX=px-ix,fy=py-iy;
       const amp=energy*l*330;
-      data[o]+=amp*(1-fx)*(1-fy);
-      data[o+4]+=amp*fx*(1-fy);
-      data[o+W*4]+=amp*(1-fx)*fy;
-      data[o+W*4+4]+=amp*fx*fy;
+      data[o]+=amp*(1-fracX)*(1-fy);
+      data[o+4]+=amp*fracX*(1-fy);
+      data[o+W*4]+=amp*(1-fracX)*fy;
+      data[o+W*4+4]+=amp*fracX*fy;
     }
     // White with per-pixel alpha. Use a single upload for the whole point field.
     for(let j=3;j<data.length;j+=4)if(data[j])data[j-3]=data[j-2]=data[j-1]=255;
@@ -264,32 +276,40 @@
       }
     }
     ctx.restore();
+    window.Playground?.draw(ctx,cx,cy,r,shape);
   }
   function loop(now){
     frame=0;
-    if(media.matches||document.hidden)return;
+    const play=window.Playground;
+    if(document.hidden||play?.effects.blocked||(media.matches&&!play?.moving()))return;
     const elapsed=min(65,now-last);
     if(elapsed>=(morph<1||drag||burst>0||flip<1?15:31)){
       last=now;
       if(!document.getElementById('reader').open){
         const dt=elapsed/1000;
-        time+=dt;phase+=dt*.40;
+        if(!play?.effects.paused){
+        play?.tick(dt);
+        if(!media.matches){
+        time+=dt;phase+=dt*.40*(play?.effects.gravity??1);
         if(!drag){spin+=rate*dt;rate*=Math.exp(-4*dt);if(shape!==4)spin*=Math.exp(-1.75*dt);}
         morph=min(1,morph+dt*1.34);flip=min(1,flip+dt*1.6);
         burst=max(0,burst-dt*1.35);
         mx=mix(mx,tx,.12);my=mix(my,ty,.12);
+        }
         paint();
+        }
       }
     }
     frame=requestAnimationFrame(loop);
   }
   function play(){
     if(frame)cancelAnimationFrame(frame);
-    if(media.matches){morph=flip=1;burst=spin=rate=0;paint();}
+    if(media.matches){morph=flip=1;burst=spin=rate=0;paint();if(window.Playground?.moving())frame=requestAnimationFrame(loop);}
     else if(!document.hidden)frame=requestAnimationFrame(loop);
   }
   main.addEventListener('pointerdown',e=>{
     if(!e.isPrimary||e.button!==0||!e.target.closest('.spin'))return;
+    if(e.target.closest('[data-act=spin]'))return;
     skipClick=false;rate=0;
     e.target.setPointerCapture(e.pointerId);
     drag={id:e.pointerId,start:e.clientX,x:e.clientX,t:e.timeStamp};
@@ -308,7 +328,7 @@
     if(drag?.id===e.pointerId){if(e.timeStamp-drag.t>80)rate=0;drag=null;}
   });
   window.Stage={
-    anchor,
+    anchor,play,paint,resize,
     dragged:()=>skipClick,
     pulse(){if(!skipClick&&!media.matches){burst=1;rate=3;}},
     focus(i){if(active&&chapter<0)target(i,[8,6,7,4,4][i]||0);},

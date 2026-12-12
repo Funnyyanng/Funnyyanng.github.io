@@ -35,7 +35,7 @@
     $('lang').ariaLabel=d.switchLanguage;
     $('sound').ariaLabel=t('交互音效','Interaction sounds');
     $('menu').ariaLabel=t('导航','Navigation');
-    $('hint').textContent=scene==='home'?t('拖动粒子旋转　·　选择章节进入','Drag to rotate　·　Choose a chapter'):t('← → 切换　·　Esc 返回','← → Browse   ·   Esc Back');
+    $('hint').textContent=scene==='home'?t('横拖发射行星　·　长按蓄力','Drag sideways to launch · Hold to charge'):t('← → 切换　·　Esc 返回','← → Browse   ·   Esc Back');
     document.title=(scene==='home'?t('龚煦洋','Portfolio'):current().title)+' · Shawn Gong';
   }
   const marks=[
@@ -50,7 +50,7 @@
   function home(){
     return `<div class="scene">
       <div id="identity" class="copy"></div>
-      <div class="art"><button class="spin" data-act="spin" aria-label="${t('旋转粒子','Rotate particles')}"></button></div>
+      <div class="art"><button class="spin" data-act="spin" aria-label="${t('横拖发射，绕行三圈。按回车试射','Drag to orbit three times. Enter to try a launch')}"></button><small id="flight" aria-live="polite"></small></div>
     </div>
     <div class="dock">${sections.map(([id,,name,code],i)=>`
       <a class="sat s${i}" href="#${id}" data-sector="${i}" aria-label="${name}">
@@ -76,7 +76,7 @@
       root==='journey'?[['journey',t('学习与实践','Experience')],['awards',t('竞赛','Awards')],['other',t('模拟与调研','Studies')]]:[];
     const notes=i===3, bio=i===4;
     const action=[t('研究简介','Overview'),t('打开项目','Open project'),t('查看经历','Read more'),t('阅读笔记','Read note'),t('联系我','Contact')][i];
-    const tips=[t('选择曲线上的研究点','Pick a point on the curve'),t('选择节点切换项目','Select a project node'),t('沿山脊探索经历','Explore the ridge'),t('选择书签翻页','Pick a bookmark'),t('点击排球切换话题，拖动旋转','Click to advance or drag to rotate')];
+    const tips=[t('选择曲线上的研究点','Pick a point on the curve'),t('选择节点切换项目','Select a project node'),t('沿山脊探索经历','Explore the ridge'),t('选择书签翻页','Pick a bookmark'),t('点排球开始垫球挑战','Tap the ball to play')];
     const markers=bio?'':sets[scene].map((a,k)=>{
       const [x,y]=Stage.anchor(i,k,total());
       return `<button class="marker" data-act="pick-${k}" aria-pressed="${index===k}" aria-label="${a.title}" title="${a.title}" style="left:${50+x*50}%;top:${50+y*50}%">
@@ -92,7 +92,7 @@
           <div class="links">${bio?item.links:''}<button class="primary" data-act="${bio?'contact':'read'}">${action} ${arrow}</button></div>
         </article>
         <div class="art">${bio?'<button class="spin" data-act="ball" aria-label="'+tips[i]+'"></button>':markers}
-          <small class="tip">${tips[i]}</small>
+          ${bio?btn('ball',tips[i]+' ↗','tip serve'):'<small class="tip">'+tips[i]+'</small>'}
         </div>
       </div>
       <div class="controls">
@@ -127,6 +127,7 @@
     reader.scrollTop=0;
   }
   function route(){
+    window.Playground?.leave();
     const [name,n,mode]=location.hash.slice(1).split('/');
     const next=Object.hasOwn(sets,name)?name:'home';
     const i=next!=='home'&&Number.isInteger(+n)&&+n>=0&&+n<sets[next].length?+n:0;
@@ -150,6 +151,7 @@
         main.querySelector('.arrow[data-act="next"]').ariaLabel=t('下一项','Next');
       }
       Stage.set(scene,sections.findIndex(s=>s[0]===group()),index,total());
+      window.Playground?.visit(sections.findIndex(s=>s[0]===group()));
       if(prior&&scene!=='home'){
         const focus=prior.startsWith('pick-')?main.querySelector('.marker[aria-pressed=true], .primary'):main.querySelector(`[data-act="${prior}"]`);
         (focus||main).focus({preventScroll:true});
@@ -234,6 +236,7 @@
   reader.addEventListener('cancel',e=>{e.preventDefault();dismiss();});
 
   document.addEventListener('click',e=>{
+    if(e.target.closest('#arcade'))return;
     if(e.target===reader){dismiss();return;}
     const el=e.target.closest('a,button');
     if(!el){if(!e.target.closest('nav'))closeMenu();return;}
@@ -244,8 +247,8 @@
     }
     beep();
     const act=el.dataset.act;
-    if(act==='spin')Stage.pulse();
-    if(act==='ball'&&(!e.detail||!Stage.dragged()))step(1);
+    if(act==='spin'&&!e.detail)Playground.demo();
+    if(act==='ball'&&(!e.detail||!el.matches('.spin')||!Stage.dragged()))Playground.open('volley');
     if(act==='prev'||act==='next')step(act==='next'?1:-1);
     if(act?.startsWith('pick-')){
       const n=Number(act.slice(5));
@@ -266,6 +269,7 @@
     if(sector&&!sector.contains(e.relatedTarget)&&e.pointerType!=='touch'&&hover===+sector.dataset.sector)preview(-1);
   });
   addEventListener('keydown',e=>{
+    if($('arcade')?.open||e.defaultPrevented)return;
     if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;
     if(reader.open){
       if(reader.querySelector('.turn-page')&&['ArrowLeft','ArrowRight'].includes(e.key)){
@@ -287,7 +291,7 @@
   let pointer,blockUntil=0,wheelAt=-Infinity;
   main.addEventListener('pointerdown',e=>{
     if(e.target.closest('[data-act=spin]')&&hover>=0)preview(-1);
-    if(e.isPrimary&&!e.target.closest('.spin'))pointer={id:e.pointerId,x:e.clientX,y:e.clientY};
+    if(e.isPrimary&&!e.target.closest('.spin,.wordmark'))pointer={id:e.pointerId,x:e.clientX,y:e.clientY};
     else pointer=null;
   });
   main.addEventListener('dragstart',e=>e.preventDefault());
@@ -304,16 +308,14 @@
     if(e.detail&&performance.now()<blockUntil){e.preventDefault();e.stopImmediatePropagation();}
   },true);
   main.addEventListener('wheel',e=>{
-    if(reader.open||nav.classList.contains('open')||e.ctrlKey||scene==='home')return;
+    if($('arcade')?.open||reader.open||nav.classList.contains('open')||e.ctrlKey||scene==='home')return;
     const horizontal=Math.abs(e.deltaX)>Math.abs(e.deltaY);
     if(!horizontal&&document.documentElement.scrollHeight>innerHeight+2)return;
     const drift=horizontal?e.deltaX:e.deltaY;
     if(Math.abs(drift)<12||e.timeStamp-wheelAt<480)return;
     wheelAt=e.timeStamp;step(Math.sign(drift));
   },{passive:true});
-  const timer=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',second:'2-digit'});
-  function updateClock(){$('clock').textContent=timer.format(new Date());}
-  updateClock();setInterval(updateClock,1000);
+  window.Playground?.init({t,go,beep,closeMenu,sections:()=>sections,home:()=>scene==='home',clear:()=>{if(hover>=0)preview(-1);}});
   addEventListener('hashchange',route);
   content();route();
 })();

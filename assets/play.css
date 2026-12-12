@@ -1,0 +1,93 @@
+#explore{display:flex;width:auto;gap:5px;padding:0 7px;font-size:11px;color:#cacaca}
+#explore i{display:block;transform:rotate(45deg);width:5px;height:5px;border:1px solid #888}
+#explore .found{background:#fff;border-color:#fff;box-shadow:0 0 9px #fffc}
+#explore span{padding-left:7px}
+#explore:hover,#explore.unlocked{color:white}
+#world{min-height:40px;padding:0 4px}
+#world:hover{color:white}
+#flight{position:absolute;top:95%;left:50%;translate:-50% 0;width:116%;text-align:center;pointer-events:none;letter-spacing:.05em;color:#eee;font-size:12px;text-shadow:0 1px 4px black}
+.home .spin,.wordmark,#court{touch-action:none}
+.wordmark{pointer-events:auto;cursor:grab;width:max-content}
+.wordmark.dissolve{opacity:0!important;animation:none;cursor:grabbing}
+.letters{position:fixed;inset:0;z-index:12;pointer-events:none}
+#signal:not(:empty){position:fixed;z-index:10;left:50%;top:11%;transform:translateX(-50%);background:#0e0e0eef;color:#eee;border:1px solid #ffffff32;border-radius:24px;font:12px/1.5 var(--mono);padding:10px 20px;pointer-events:none;max-width:92vw;width:max-content;text-align:center}
+.about .serve{min-height:40px;padding:0 16px;border-radius:30px;border:1px solid #fff5;color:#fff;z-index:2;background:#080808}
+.about .serve:hover{color:black;background:white}
+#arcade{color-scheme:dark;width:min(560px,93vw);max-width:94vw;max-height:94svh;background:#0b0b0c;color:#f5f4ef;border:1px solid #ffffff3d;border-radius:14px;padding:0 clamp(16px,3vw,30px) 22px;box-shadow:0 28px 120px #000b;font-size:14px}
+#arcade::backdrop{background:#030303c4;backdrop-filter:blur(12px)}
+#arcade :focus-visible{outline:1px dotted #ddd}
+#arcade .arcbar,.arcshort,.rallyBar,.courtbar,#prompt{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#arcade .arcbar{border-bottom:1px solid #fff3;font:11px var(--mono);letter-spacing:.14em;min-height:54px;position:sticky;top:0;background:#0b0b0c;z-index:4}
+.arcx{font:24px/1 var(--mono);width:42px;height:42px;margin-right:-12px}
+#arcade p{color:#bbb;font-size:13px;text-align:center;margin:6px 0 16px;line-height:1.68}
+.starmap{position:relative;width:min(100%,44svh,375px);aspect-ratio:1.15;margin:15px auto 0;background:radial-gradient(ellipse,#fff1,transparent 65%)}
+.orbit-line{position:absolute;inset:9% 13% 13%;border:1px dashed #fff4;border-radius:50%}
+.node,.sixth{position:absolute;transform:translate(-50%,-50%);font-size:12px;color:#999;white-space:nowrap}
+.node{padding:6px}
+.node b{display:block;font:22px/1.4 var(--mono);color:#ccc}
+.node.on,.node:hover,.sixth{color:white}
+.node.on b{color:#fff;text-shadow:0 0 18px white}
+.sixth{left:50%;top:48%;font:18px var(--mono);display:grid;place-items:center;min-width:80px;height:80px;border-radius:50%;background:black;box-shadow:0 0 28px #fff2;border:1px solid #fff4}
+button.sixth{font-size:13px;box-shadow:0 0 29px #fff5;color:#111;background:white}
+.games{display:grid;grid-template-columns:1.3fr 1.1fr 1fr;gap:7px;margin:0 0 14px}
+.games button{display:flex;align-items:center;justify-content:space-between;padding:12px;border:1px solid #fff3;min-height:48px;border-radius:6px;font-size:13px}
+.games small{color:#aaa;margin-left:6px}
+.arcshort{justify-content:center;flex-wrap:wrap;gap:4px 15px}
+.arcshort button,.courtbar button,.hold{font:12px var(--mono);min-height:38px;color:#c7c7c5}
+.games button:hover,.arcshort button:hover,.courtbar button:hover{color:white;background:#ffffff14}
+#arcade.terminal{font:13px/1.8 var(--mono)}
+#log{height:min(34svh,270px);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:20px 0;color:#d9d9d5}
+#prompt{border-block:1px solid #fff3;margin:10px 0}
+#cmd{flex:1;min-width:0;font:16px var(--mono);color:white;background:none;border:0;padding:12px 0}
+#arcade #cmd:focus{outline:0}
+#prompt button,.hold{width:42px;font-size:18px;height:44px}
+#arcade.volley{width:min(90svh,740px,94vw)}
+.rallyBar{font:11px var(--mono);letter-spacing:.12em;padding:7px 0}
+.rallyBar b{font:26px var(--mono);vertical-align:middle;margin-left:8px}
+#arcade button:disabled{opacity:.52;cursor:default}
+#court{display:block;width:100%;height:clamp(180px,49svh,510px);border:1px solid #fff2;border-radius:6px;cursor:crosshair;background:#08090a}
+#arcade #court:focus{outline:0}
+#umpire{font-size:13px;line-height:1.55;padding:14px 0;text-align:center;color:#dededc}
+.courtbar .start,.courtbar .start:hover{background:#eee;color:black;font-size:14px;border-radius:30px;padding:0 24px;min-height:42px}
+.courtbar .campus{font-size:13px}
+.campusArt{padding:20px 0}
+#arcade h2{text-align:center;font:italic 36px var(--serif);margin:0 0 10px}
+#signature{display:block;width:100%;height:min(48svh,380px)}
+body.stargaze :is(header,main,footer){opacity:0;pointer-events:none}
+body.stargaze :is(header,main,footer) *{pointer-events:none!important}
+body.stargaze #space{transform:translate(-15%,6%) scale(1.6);transition:transform 4s ease}
+body.stargaze{overflow:hidden;cursor:none}
+body.retro #space{image-rendering:pixelated;filter:contrast(1.6)}
+body.retro .wordmark,body.retro h1,body.retro .sat strong{font-family:var(--mono);font-weight:bold;text-shadow:3px 3px 0 #777}
+body.retro .wordmark{font-size:min(9.3vw,14svh)}
+body.retro .primary{border-radius:1px;box-shadow:4px 4px #777}
+@media(max-width:900px){.location{display:none}}
+@media(max-width:759px){
+ .tools{gap:4px}
+ #explore{gap:4px;padding:0 5px}
+ #explore span{padding-left:3px}
+ body.retro .wordmark{font-size:14vw}
+ #flight{top:94%;font-size:10px;width:98%}
+ .about .serve{min-height:34px;font-size:11px}
+ #signal:not(:empty){font-size:11px;top:8%;padding:8px 14px}
+ .starmap{width:min(96%,41svh);margin-top:14px}
+ .node{font-size:11px}
+ .games button{display:grid;place-items:center;padding:7px 3px;font-size:11px}
+ .games small{margin:2px 0 0;font-size:10px}
+ .arcshort{gap:0 10px}
+ .arcshort button,.courtbar button,.courtbar .campus{font-size:11px}
+ .rallyBar b{font-size:20px;margin-left:3px}
+ .courtbar .start{padding:0 16px}
+ body.stargaze #space{transform:translateY(-7%) scale(1.25)}
+ #arcade{padding-bottom:14px}
+ #arcade .arcbar{min-height:44px}
+ #umpire{font-size:12px}
+}
+@media(max-width:370px){
+ #explore i{width:4px;height:4px}
+ #explore{font-size:10px}
+ .rallyBar{font-size:9px}
+ .games button{font-size:10px}
+ .node{font-size:10px}
+ .sixth{height:58px;min-width:58px;font-size:12px}
+}
