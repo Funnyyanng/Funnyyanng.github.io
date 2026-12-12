@@ -6,8 +6,6 @@
   const mail='gx-yanng@sjtu.edu.cn';
   const pdf='./docs/catl-investment-report.pdf';
   const num=n=>String(n+1).padStart(2,'0');
-  const img=art=>`<canvas width="96" height="60" data-art-canvas="${art}" aria-hidden="true"></canvas>`;
-  const draw=root=>root.querySelectorAll('canvas').forEach(Stage.draw);
   const ext=(url,label)=>`<a class="action" href="${url}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`;
   const btn=(action,label,cls='')=>`<button class="${cls}" data-act="${action}">${label}</button>`;
   const jump=(path,label)=>`<a class="action" href="#${path}">${label} →</a>`;
@@ -37,89 +35,71 @@
     $('lang').ariaLabel=d.switchLanguage;
     $('sound').ariaLabel=t('交互音效','Interaction sounds');
     $('menu').ariaLabel=t('导航','Navigation');
-    $('hint').textContent=scene==='home'?t('拖动星球旋转　·　点选卡片探索','Drag to spin　·　Pick a card to explore'):t('← → 切换　·　Esc 返回','← → Browse   ·   Esc Back');
+    $('hint').textContent=scene==='home'?t('拖动粒子旋转　·　选择章节进入','Drag to rotate　·　Choose a chapter'):t('← → 切换　·　Esc 返回','← → Browse   ·   Esc Back');
     document.title=(scene==='home'?t('龚煦洋','Portfolio'):current().title)+' · Shawn Gong';
   }
+  const marks=[
+    '<path d="M2 24 12 14 18 19 30 5M2 19 12 9 18 14 26 5M5 26 12 19 18 24 30 10"/>',
+    '<path d="m16 2 13 7v14l-13 7-13-7V9zm0 0v28M3 9l26 14M3 23 29 9"/><circle cx="16" cy="16" r="5"/>',
+    '<path d="m1 25 10-17 5 8 5-11 10 20H1Zm9 0 6-9 6 9M6 25l7-12m6-2 7 14"/>',
+    '<path d="M2 8q7-1 14 5 7-6 14-5v16q-9-1-14 4-6-5-14-4zm14 5v15M6 4q5 0 10 5 5-5 10-5"/>',
+    '<circle cx="16" cy="16" r="13"/><path d="M16 3c7 6 7 20 0 26-7-6-7-20 0-26ZM3 16h26M5 9q11 5 22 0M5 23q11-5 22 0"/>'
+  ];
+  const glyph=i=>`<svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round">${marks[i]}</svg>`;
+  const arrow='<svg class="diagonal" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.45" aria-hidden="true"><path d="M3 17 17 3M4 3h13v13"/></svg>';
   function home(){
-    return `<div class="system">
-      <svg class="orbits" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
-        <ellipse cx="500" cy="300" rx="485" ry="289"/>
-        <ellipse cx="500" cy="300" rx="452" ry="265" stroke-dasharray="2 7"/>
-        <path d="M 12 300 h 14 M 19 293 v 14 M 974 300 h 14 M 981 293 v 14 M 493 589 h 14 M 500 582 v 14"/>
-      </svg>
-      <button class="spin" aria-label="${t('旋转星球','Spin the planet')}" data-act="spin"></button>
-      <div id="identity"></div>
-      ${sections.map(([id,art,name,code],i)=>`<a class="sat s${i}" aria-label="${name}" data-sector="${i}" href="#${id}">
-        <span class="pass" aria-hidden="true"><span class="ticket"><small>SG<span>${num(i)}</span></small>${img(art)}<b class="barcode"></b></span>
-        <span class="ticket reverse"><strong>${num(i)}</strong><small>${code} ↗</small></span></span>
-        <span class="sectorLabel">${name}</span>
-      </a>`).join('')}
-    </div>`;
+    return `<div class="scene">
+      <div id="identity" class="copy"></div>
+      <div class="art"><button class="spin" data-act="spin" aria-label="${t('旋转粒子','Rotate particles')}"></button></div>
+    </div>
+    <div class="dock">${sections.map(([id,,name,code],i)=>`
+      <a class="sat s${i}" href="#${id}" data-sector="${i}" aria-label="${name}">
+        ${glyph(i)}<span><small>${num(i)}${t('　'+code,'')}</small><strong>${name}</strong></span>${arrow}
+      </a>`).join('')}</div>`;
   }
   function preview(i){
     const root=$('identity');
     if(!root)return;
     hover=i;
-    Stage.focus(i,i<0?null:main.querySelector('.s'+i));
-    root.innerHTML=i<0?`<small>${t('上海交通大学　/　2028 届','SJTU　/　CLASS OF 2028')}</small><h1>${t('龚煦洋','Shawn Gong')}</h1><b>${t('SHAWN GONG','龚煦洋')}</b><p>${t('金融学 × 计算机科学与技术','Finance × Computer Science')}</p>`:
-      `<small>${num(i)} / ${sections[i][3]}</small><h1 class="selected">${sections[i][2]}</h1><p>${sections[i][4]}</p>`;
+    Stage.focus(i);
+    root.innerHTML=i<0?`
+      <small class="kicker">${t('上海交通大学　/　2028 届','SJTU　/　CLASS OF 2028')}</small>
+      <h1 class="wordmark">Shawn<br><em>Gong</em></h1>
+      <p class="byline"><b>龚煦洋</b><span>${t('金融学 × 计算机科学与技术','Finance × Computer Science')}</span></p>`:
+      `<small class="kicker">${num(i)}　/　${sections[i][3]}</small>
+      <h1 class="selected">${sections[i][2]}</h1><p>${sections[i][4]}</p>`;
     main.querySelectorAll('.sat').forEach((el,j)=>el.classList.toggle('lit',i===j));
   }
-  for(const kind of ['pointerover','focusin','pointerout','focusout'])nav.addEventListener(kind,e=>{
-    const link=e.target.closest('a');
-    if(scene!=='home'||!link||e.pointerType==='touch'||link.contains(e.relatedTarget))return;
-    preview(kind==='pointerover'||kind==='focusin'?sections.findIndex(s=>link.hash==='#'+s[0]):-1);
-  });
-  function fan(){
-    const limit=scene==='notes'?1:2;
-    return `<div class="fan">${sets[scene].map((item,i)=>{
-      let n=wrap(i-index);
-      if(n>total()/2)n-=total();
-      const order=Math.abs(n);
-      if(order>limit)return '';
-      return `<button data-act="${n?'pick-'+i:'read'}" class="file f${n+2}" style="--order:${order};--n:${n}" aria-label="${item.title}">
-        <span class="file-top">${scene==='notes'?t('研究笔记','FIELD NOTES'):item.tag} <b>${num(i)}</b></span>
-        ${img(item.art)}
-        <strong>${item.title}</strong>
-        <span class="subtitle">${scene==='notes'?item.tag.split('·').pop():item.sub}</span>
-        <span class="stamp">SHAWN GONG <span>${n?'＋':'↗'}</span></span>
-      </button>`;
-    }).join('')}</div>`;
-  }
-  function consoleView(item){
-    return `<button class="terminal" data-act="read">
-      <span class="shell-head">SG / ${scene==='archive'?'ARCHIVE':'WORKSPACE'} <span>${num(index)} / ${num(total()-1)}</span></span>
-      <span class="screen">${img(item.art)}<span><small>${scene==='archive'?t('个人实验','EXPERIMENT'):t('作品','PROJECT')}</small>
-        <strong>&gt; ${item.tag}<i></i></strong><b>${item.title}</b><em>${item.sub}</em></span></span>
-    </button>`;
-  }
-  function journey(item){
-    return `<div class="path">
-      <div class="rail">${sets[scene].map((a,i)=>`<button data-act="pick-${i}" aria-label="${a.title}" aria-pressed="${index===i}"><i></i><span>${a.tag}</span></button>`).join('')}</div>
-      <button class="moment" data-act="read">${img(item.art)}<span><small>${item.tag}</small><strong>${item.title}</strong><span>${item.sub}</span></span></button>
-    </div>`;
-  }
-  function about(item){
-    return `<article class="story">${img(item.art)}<div><small>${num(index)} / ${item.tag}</small>
-      <h1>${item.title}</h1><p>${item.sub}</p>${item.links}</div></article>`;
-  }
   function chapter(){
-    const item=current(),root=group();
+    const item=current(),root=group(),i=sections.findIndex(a=>a[0]===root);
     const tabs=root==='engineering'?[['engineering',t('工具与应用','Tools')],['archive',t('实验原型','Prototypes')]]:
       root==='journey'?[['journey',t('学习与实践','Experience')],['awards',t('竞赛','Awards')],['other',t('模拟与调研','Studies')]]:[];
-    const kicker=sections.find(a=>a[0]===root);
-    const body=scene==='about'?about(item):scene==='journey'?journey(item):root==='engineering'?consoleView(item):fan();
-    const more=scene==='notes'?t('阅读笔记','Read notes'):root==='engineering'?t('打开项目','Open project'):scene==='research'?t('研究简介','Read overview'):scene==='journey'?t('了解经历','My role'):t('查看详情','View details');
-    return `<div class="topline"><a class="back" aria-label="${t('返回首页','Return home')}" href="#home">← <span>${t('首页','Home')}</span></a>
-      <div class="tabs">${tabs.length?tabs.map(([id,l])=>`<a href="#${id}" ${id===scene?'aria-current="page"':''}>${l}</a>`).join(''):kicker[3]}</div>
-      <small>${num(index)} / ${num(total()-1)}</small></div>
-      <div class="stage">${body}</div>
+    const notes=i===3, bio=i===4;
+    const action=[t('研究简介','Overview'),t('打开项目','Open project'),t('查看经历','Read more'),t('阅读笔记','Read note'),t('联系我','Contact')][i];
+    const tips=[t('选择曲线上的研究点','Pick a point on the curve'),t('选择节点切换项目','Select a project node'),t('沿山脊探索经历','Explore the ridge'),t('选择书签翻页','Pick a bookmark'),t('点击排球切换话题，拖动旋转','Click to advance or drag to rotate')];
+    const markers=bio?'':sets[scene].map((a,k)=>{
+      const [x,y]=Stage.anchor(i,k,total());
+      return `<button class="marker" data-act="pick-${k}" aria-pressed="${index===k}" aria-label="${a.title}" title="${a.title}" style="left:${50+x*50}%;top:${50+y*50}%">
+        <span>${notes?num(k):''}</span>${scene==='journey'?`<small>${a.tag}</small>`:''}</button>`;
+    }).join('');
+    return `<div class="topline">
+      <a class="back" href="#home" aria-label="${t('返回首页','Return home')}">←　${sections[i][2]}</a>
+      <div class="tabs">${tabs.map(([id,l])=>`<a href="#${id}" ${id===scene?'aria-current="page"':''}>${l}</a>`).join('')}</div></div>
+      <div class="scene">
+        <article class="copy">
+          <small class="kicker">${item.tag}</small>
+          <h1>${item.title}</h1><p>${item.sub}</p>
+          <div class="links">${bio?item.links:''}<button class="primary" data-act="${bio?'contact':'read'}">${action} ${arrow}</button></div>
+        </article>
+        <div class="art">${bio?'<button class="spin" data-act="ball" aria-label="'+tips[i]+'"></button>':markers}
+          <small class="tip">${tips[i]}</small>
+        </div>
+      </div>
       <div class="controls">
         ${btn('prev','←','arrow')}
-        ${scene==='about'?btn(index===total()-1?'contact':'next',index===total()-1?t('联系我','Contact'):t('下一项','Next'),'primary'):btn('read',more,'primary')}
+        <small>${num(index)} <span>/ ${num(total()-1)}</span></small>
         ${btn('next','→','arrow')}
-      </div><div class="dots" ${scene==='journey'?'hidden':''}>${sets[scene].map((a,i)=>`<button data-act="pick-${i}" aria-label="${a.title}" aria-pressed="${i===index}"></button>`).join('')}</div>
-      <span class="sr" aria-live="polite">${item.title}</span>`;
+      </div><span class="sr" aria-live="polite">${item.title}</span>`;
   }
   function paper(contact=false){
     const close=btn('close','×','close');
@@ -161,7 +141,6 @@
     scene=next;index=i;
     if(!same){
       const prior=main.querySelector(':focus')?.dataset.act;
-      const oldFiles=new Map(Array.from(main.querySelectorAll('.file'),file=>[file.getAttribute('aria-label'),file.getBoundingClientRect()]));
       main.className=scene;
       header();
       main.innerHTML=scene==='home'?home():chapter();
@@ -170,20 +149,9 @@
         main.querySelector('[data-act="prev"]').ariaLabel=t('上一项','Previous');
         main.querySelector('.arrow[data-act="next"]').ariaLabel=t('下一项','Next');
       }
-      if(oldFiles.size&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-        main.querySelectorAll('.file').forEach(file=>{
-          const old=oldFiles.get(file.getAttribute('aria-label'));
-          if(!old||!file.animate)return;
-          file.style.animation='none';
-          const box=file.getBoundingClientRect();
-          file.animate([{translate:(old.x-box.x)+'px '+(old.y-box.y)+'px'},{translate:'0 0'}],
-            {duration:440,easing:'cubic-bezier(.2,.65,.18,1)'});
-        });
-      }
-      draw(main);
-      Stage.set(scene,sections.findIndex(s=>s[0]===group()));
-      if(prior){
-        const focus=prior.startsWith('pick-')?main.querySelector('.primary'):main.querySelector(`[data-act="${prior}"]`);
+      Stage.set(scene,sections.findIndex(s=>s[0]===group()),index,total());
+      if(prior&&scene!=='home'){
+        const focus=prior.startsWith('pick-')?main.querySelector('.marker[aria-pressed=true], .primary'):main.querySelector(`[data-act="${prior}"]`);
         (focus||main).focus({preventScroll:true});
       }
     }
@@ -223,7 +191,7 @@
       if(history.state?.detail)history.back();
       else go(scene+'/'+index,true);
     }
-    else if(nav.classList.contains('open'))closeMenu();
+    else if(nav.classList.contains('open')){closeMenu();$('menu').focus();}
     else if(scene!=='home')go('home');
     else preview(-1);
   }
@@ -257,23 +225,33 @@
     enabled=!enabled;
     $('sound').setAttribute('aria-pressed',String(enabled));
   };
-  $('menu').onclick=()=>$('menu').setAttribute('aria-expanded',String(nav.classList.toggle('open')));
+  $('menu').onclick=e=>{
+    const open=nav.classList.toggle('open');
+    $('menu').setAttribute('aria-expanded',String(open));
+    if(open&&!e.detail)nav.querySelector('a')?.focus();
+  };
   $('email').onclick=()=>go(scene+'/'+index+'/contact');
   reader.addEventListener('cancel',e=>{e.preventDefault();dismiss();});
 
   document.addEventListener('click',e=>{
     if(e.target===reader){dismiss();return;}
     const el=e.target.closest('a,button');
-    if(!el)return;
+    if(!el){if(!e.target.closest('nav'))closeMenu();return;}
     if(nav.classList.contains('open')&&el.id!=='menu')closeMenu();
+    if(el.matches('a[href="#home"]')&&scene==='home'&&!reader.open)preview(-1);
     if(el.matches('a[href^="#"]')&&reader.open&&el.hash===location.hash){
       e.preventDefault();dismiss();return;
     }
     beep();
     const act=el.dataset.act;
-    if(act==='spin'&&!e.detail)Stage.pulse();
+    if(act==='spin')Stage.pulse();
+    if(act==='ball'&&(!e.detail||!Stage.dragged()))step(1);
     if(act==='prev'||act==='next')step(act==='next'?1:-1);
-    if(act?.startsWith('pick-'))turnTo(Number(act.slice(5)));
+    if(act?.startsWith('pick-')){
+      const n=Number(act.slice(5));
+      if(index===n&&scene!=='about')go(scene+'/'+index+'/read');
+      else turnTo(n);
+    }
     if(act==='read'||act==='contact')go(scene+'/'+index+'/'+act);
     if(act==='close')dismiss();
     if(act==='before'||act==='after')turnPage(act==='after'?1:-1);
@@ -285,7 +263,7 @@
   });
   for(const kind of ['pointerout','focusout'])main.addEventListener(kind,e=>{
     const sector=e.target.closest('.sat');
-    if(sector&&!sector.contains(e.relatedTarget))preview(-1);
+    if(sector&&!sector.contains(e.relatedTarget)&&e.pointerType!=='touch'&&hover===+sector.dataset.sector)preview(-1);
   });
   addEventListener('keydown',e=>{
     if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;
@@ -295,7 +273,7 @@
       }
       return;
     }
-    if(e.key==='Escape'){dismiss();return;}
+    if(e.key==='Escape'){dismiss();if(scene==='home'&&e.target.closest('.sat'))main.focus();return;}
     if(nav.classList.contains('open'))return;
     if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
       e.preventDefault();step(e.key==='ArrowRight'?1:-1);
@@ -308,7 +286,7 @@
   });
   let pointer,blockUntil=0,wheelAt=-Infinity;
   main.addEventListener('pointerdown',e=>{
-    if(e.target.closest('.spin')&&hover>=0)preview(-1);
+    if(e.target.closest('[data-act=spin]')&&hover>=0)preview(-1);
     if(e.isPrimary&&!e.target.closest('.spin'))pointer={id:e.pointerId,x:e.clientX,y:e.clientY};
     else pointer=null;
   });
@@ -326,7 +304,7 @@
     if(e.detail&&performance.now()<blockUntil){e.preventDefault();e.stopImmediatePropagation();}
   },true);
   main.addEventListener('wheel',e=>{
-    if(reader.open||e.ctrlKey||scene==='home')return;
+    if(reader.open||nav.classList.contains('open')||e.ctrlKey||scene==='home')return;
     const horizontal=Math.abs(e.deltaX)>Math.abs(e.deltaY);
     if(!horizontal&&document.documentElement.scrollHeight>innerHeight+2)return;
     const drift=horizontal?e.deltaX:e.deltaY;
