@@ -1012,6 +1012,126 @@ section.band {
   color: var(--ink-muted);
 }
 
+/* Collapsible "More" Archive Drawer */
+.more-drawer {
+  margin-top: 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--bg-elev);
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+
+.more-drawer[open] {
+  border-color: var(--line-strong);
+}
+
+.more-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 22px;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.18s;
+}
+
+.more-summary::-webkit-details-marker {
+  display: none;
+}
+
+.more-summary:hover {
+  background: var(--bg-subtle);
+}
+
+.more-summary-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.more-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.more-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.more-hint {
+  font-size: 12.8px;
+  color: var(--ink-muted);
+}
+
+.more-toggle-icon {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  line-height: 1;
+  color: var(--ink-muted);
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.more-drawer[open] .more-toggle-icon {
+  transform: rotate(45deg);
+  color: var(--accent);
+}
+
+.more-list {
+  border-top: 1px solid var(--line);
+  padding: 6px 22px 10px;
+}
+
+.more-row {
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.more-row:last-child {
+  border-bottom: none;
+}
+
+.more-row-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-muted);
+  letter-spacing: 0.04em;
+}
+
+.more-row-body strong {
+  display: block;
+  font-size: 14.5px;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+
+.more-row-body p {
+  margin: 0;
+  font-size: 13.2px;
+  color: var(--ink-secondary);
+}
+
+@media (max-width: 720px) {
+  .more-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}
+
 /* ==========================================================================
    Notes Page (Editorial Reading Column)
    ========================================================================== */
