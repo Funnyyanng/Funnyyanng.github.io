@@ -518,6 +518,7 @@
     Stage.play();if(fx.paused)Stage.paint();
   }
   function spinMove(e){
+    if($('finder')?.open)return;
     if(!mode)return hole.spinMove(e);
     if(!api.home()||modal.open||$('reader').open)return;
     const p=locate(e);if(!p)return;
@@ -868,7 +869,7 @@
     id=requestAnimationFrame(show);cleanup=()=>cancelAnimationFrame(id);
   }
   function idle(){
-    if(modal.open||$('reader').open||!api.home()||aim||rock||fx.paused)return;
+    if(modal.open||$('finder')?.open||$('reader').open||!api.home()||aim||rock||fx.paused)return;
     saver=true;document.body.classList.add('stargaze');
     signal(t('移动或轻触返回','Move or tap to return'),1800);
   }
@@ -918,7 +919,7 @@
     requestAnimationFrame(loop);
   }
   function keys(e){
-    if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing||$('reader').open)return;
+    if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing||$('finder')?.open||$('reader').open)return;
     if(modal.open)return;
     if(e.key==='~'||e.code==='Backquote'){e.preventDefault();open('terminal');return;}
     if(e.target.closest('input,textarea,[contenteditable]'))return;

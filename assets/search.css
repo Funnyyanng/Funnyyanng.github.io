@@ -1,0 +1,80 @@
+.tools #find{display:flex;gap:9px;width:auto;align-items:center;padding:0 8px;font-size:13px}
+#find span{font:13px system-ui}
+#find kbd,#findClose kbd{border:1px solid #ffffff42;color:#cbcbc6;border-radius:5px;font:11px/19px var(--mono);padding:0 6px}
+#find:hover kbd{color:white;border-color:#fff9}
+#findClose span{display:none}
+@media(max-width:1120px){
+ #find kbd,#find span{display:none}
+ .tools #find{width:36px;padding:0;justify-content:center}
+}
+@media(min-width:901px) and (max-width:1160px){.tools{gap:7px}}
+@media(max-width:350px){.tools{gap:1px}}
+#finder{
+ color-scheme:dark;position:fixed;top:clamp(16px,14svh,150px);bottom:auto;margin:0 auto;
+ width:min(660px,94vw);max-width:96vw;max-height:76vh;max-height:76dvh;
+ background:linear-gradient(130deg,#19191a,#0e0e10 60%);color:#f5f4ef;
+ border:1px solid #ffffff35;border-radius:18px;box-shadow:0 24px 110px #000b;
+ overflow:hidden;--pad:24px;--tint:#f1d5a1;
+}
+#finder[open]{display:flex;flex-direction:column;animation-duration:.19s}
+#finder::backdrop{background:#030304b8;backdrop-filter:blur(13px)}
+#finder :focus-visible{outline-color:#ddd}
+.find-line,.find-foot,#scopes,#findEmpty div,#matches [role=option]{display:flex;align-items:center}
+.find-line,.find-foot,#scopes,#findEmpty{padding-inline:var(--pad);flex:none}
+.find-line{gap:16px;border-bottom:1px solid #ffffff20}
+.find-line label{display:flex;color:#ccc}
+#query{font:400 19px/1.5 system-ui;color:inherit;background:none;min-width:0;width:100%;height:72px;border:none;outline:none;padding:0;appearance:none}
+#query::placeholder{color:#a1a1a1}
+#query::-webkit-search-cancel-button{cursor:pointer}
+#findClose{display:grid;place-items:center;min-height:44px;min-width:36px}
+#scopes{gap:4px;padding-block:12px;flex-wrap:wrap}
+#scopes button,#findEmpty button{min-height:32px;padding:0 9px;border-radius:30px;font-size:13px;white-space:nowrap;color:#bbb}
+#scopes button[aria-pressed=true]{background:#efeee9;color:#151515;font-weight:550}
+#scopes button:hover,#findEmpty button:hover{box-shadow:inset 0 0 0 1px #ffffff60}
+#findEmpty{padding-block:20px 32px}
+#findEmpty small{font:14px/1.6 system-ui;letter-spacing:0;color:#aaa}
+#findEmpty div{gap:9px;flex-wrap:wrap;margin-top:15px}
+#findEmpty button{box-shadow:inset 0 0 0 1px #ffffff26;color:#eee;padding:0 15px;min-height:36px}
+#matches{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-inline:10px;scrollbar-color:#fff3 transparent}
+#matches:not(:empty){padding-bottom:10px}
+#matches [role=option]{cursor:pointer;border-radius:10px;gap:15px;padding:14px;line-height:1.5}
+#matches [role=option][aria-selected=true]{background:#ffffff10;box-shadow:inset 0 0 0 1px #ffffff16}
+#matches svg{width:23px;flex:none;color:#bdbcb8}
+#matches [role=option]>div{flex:1;min-width:0}
+#matches strong,#matches span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#matches strong{font-size:16px;font-weight:520}
+#matches span{font-size:13px;color:#b0afaa;margin-top:3px}
+#matches mark{background:#e7be771c;color:var(--tint);border-radius:2px}
+#matches small{letter-spacing:.02em;color:#a7a6a1}
+#matches i{font:17px var(--mono);color:#999}
+#matches [aria-selected=true] :is(i,svg){color:#fff}
+.find-foot{justify-content:space-between;color:#a5a5a2;min-height:44px;font:12px var(--mono);border-top:1px solid #ffffff1c}
+@media(max-width:640px),(max-height:520px){
+ #finder{top:max(10px,env(safe-area-inset-top));max-height:calc(100dvh - 34px - env(safe-area-inset-top));--pad:16px;border-radius:14px}
+ .find-line{gap:10px}
+ #query{font-size:16px;height:58px}
+ .find-line svg{width:20px}
+ #findClose kbd,#matches i,#findHelp{display:none}
+ #findClose span{display:block;font-size:14px}
+ #findClose{flex-shrink:0}
+ #scopes{gap:3px;padding-block:8px}
+ #scopes button{font-size:12px;padding-inline:9px;min-height:34px}
+ #findEmpty{padding-block:12px 22px}
+ #findEmpty div{gap:7px}
+ #findEmpty button{padding-inline:12px}
+ #matches{padding-inline:6px}
+ #matches [role=option]{gap:10px;padding:11px 10px}
+ #matches svg{width:19px}
+ #matches strong{font-size:15px}
+ #matches small{font-size:10px}
+ .find-foot{min-height:36px}
+}
+@media(max-height:400px){#scopes{flex-wrap:nowrap;overflow:auto}.find-foot{display:none}}
+
+.findSkills{font-size:14px;color:#ddd;border-bottom:1px solid #ffffff59;padding:6px 0}
+.findSkills:hover{color:#fff;border-color:white}
+.skills .copy p{max-width:32em}
+#reader:has([data-act=copyTask]) h3:first-of-type+p{border-left:2px solid #c6b28a;padding:2px 0 2px 16px;font-family:var(--serif);font-size:18px}
+@media(max-width:759px){.findSkills{font-size:12px}}
+@media(min-width:901px) and (max-width:1000px){.tools{gap:4px}}
+@media(min-width:1121px) and (max-width:1199px){.tools{gap:6px}}

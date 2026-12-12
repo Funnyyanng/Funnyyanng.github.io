@@ -19,11 +19,12 @@
   const market=x=>-.24*x+.16*sin(5.2*x+.6)+.08*sin(11*x)-.06;
   const ridge=x=>.26-.79*Math.exp(-3.3*x*x)+.127*sin(11*x)-.065*cos(18*x)+.035*sin(37*x);
   function anchor(id,k,total){
-    const t=k/max(1,total-1),x=(t-.5)*1.74;
+    const t=total===1?.5:k/max(1,total-1),x=(t-.5)*1.74;
     if(id===0)return [x,market(x)];
     if(id===1){const a=TAU*k/total-PI/2;return [.74*cos(a),.63*sin(a)];}
     if(id===2)return [x,ridge(x)];
-    return [(k-1.5)*.4,.48+.115*abs(k-1.5)];
+    const offset=k-(total-1)/2;
+    return [offset*.4,.48+.115*abs(offset)];
   }
   function point(a,i,x,y,z,c){
     a[i]=x;a[i+1]=y;a[i+2]=z;a[i+3]=c;
@@ -288,7 +289,7 @@
     const elapsed=min(65,now-last);
     if(elapsed>=(morph<1||drag||burst>0||flip<1||play?.effects.free?15:31)){
       last=now;
-      if(!document.getElementById('reader').open){
+      if(!document.getElementById('reader').open&&!document.getElementById('finder')?.open){
         const dt=elapsed/1000;
         if(!play?.effects.paused||(play?.effects.free&&(shape>=0||morph<1))){
         play?.tick(dt);

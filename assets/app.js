@@ -4,27 +4,38 @@
   const main=$('main'), reader=$('reader'), nav=$('nav');
   const github='https://github.com/Funnyyanng';
   const mail='gx-yanng@sjtu.edu.cn';
-  const pdf='./docs/catl-investment-report.pdf';
+  const {esc,groups}=PortfolioCatalog;
   const num=n=>String(n+1).padStart(2,'0');
   const ext=(url,label)=>`<a class="action" href="${url}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`;
   const btn=(action,label,cls='')=>`<button class="${cls}" data-act="${action}">${label}</button>`;
-  const jump=(path,label)=>`<a class="action" href="#${path}">${label} →</a>`;
   const t=(zh,en)=>lang==='en'?en:zh;
   let lang='zh',audio,enabled=false,scene='home',index=0,sets,sections,d,hover=-1;
   let lastOpener,toastTimer;
   try {if(localStorage.getItem('shawn-site-lang')==='en')lang='en';}catch{}
-  function content(){
-    d=SITE_DATA.i18n[lang];
-    const repo=path=>ext(github+'/'+path,'GitHub');
-    const item=(art,tag,title,sub,body=[],links='',extra='')=>({art,tag,title,sub,body,links,extra});
+  function portfolio(language){
+    const d=SITE_DATA.i18n[language],t=(zh,en)=>language==='en'?en:zh;
     const diagram=n=>`<figure>${SITE_DATA.diagrams[n-1]}<figcaption>${d['c'+n+'Cap']}</figcaption></figure>`;
     const drawdowns=`<figure class="comparison"><figcaption>${d.ddCaption}</figcaption>${[[t('动态仓位','Dynamic'),7.01],[t('买入持有','Buy & hold'),24.24]].map(([label,value])=>`<div>${label} <b>${value}%</b><span style="width:${value/24.24*100}%"></span></div>`).join('')}</figure>`;
-    ({sections,sets}=SITE_DATA.portfolio({t,d,item,ext,jump,repo,diagram,pdf,drawdowns}));
+    return PortfolioCatalog.compile(CATALOG,language,{drawdowns,diagram1:diagram(1),diagram2:diagram(2),diagram3:diagram(3)});
+  }
+  function content(){
+    d=SITE_DATA.i18n[lang];
+    ({sections,sets}=portfolio(lang));
+    finder?.language(lang);
   }
 
-  const group=()=>({archive:'engineering',awards:'journey',other:'journey'})[scene]||scene;
+  const group=()=>groups[scene]||scene;
   const total=()=>scene==='home'?sections.length:sets[scene].length;
   const current=()=>sets[scene][index];
+  const pathFor=i=>scene+'/'+(sets[scene]?.[i]?.id??i);
+  // Group large collections into balanced spreads, avoiding a sparse last page.
+  function spread(){
+    const size=({notes:4,journey:7,research:8})[scene]||6;
+    const pages=Math.ceil(total()/size),width=Math.ceil(total()/pages);
+    const start=Math.floor(index/width)*width;
+    return {start,count:Math.min(width,total()-start)};
+  }
+  const nodeStart=()=>spread().start,nodeCount=()=>spread().count;
   const wrap=i=>(i+total())%total();
   function header(){
     document.documentElement.lang=t('zh-CN','en');
@@ -80,24 +91,25 @@
   }
   function chapter(){
     const item=current(),root=group(),i=sections.findIndex(a=>a[0]===root);
-    const tabs=root==='engineering'?[['engineering',t('工具与应用','Tools')],['archive',t('实验原型','Prototypes')]]:
+    const tabs=root==='engineering'?[['engineering',t('工具与应用','Tools')],['skills','Skills'],['archive',t('实验原型','Prototypes')]]:
       root==='journey'?[['journey',t('学习与实践','Experience')],['awards',t('竞赛','Awards')],['other',t('模拟与调研','Studies')]]:[];
     const notes=i===3, bio=i===4;
-    const action=[t('研究简介','Overview'),t('打开项目','Open project'),t('查看经历','Read more'),t('阅读笔记','Read note'),t('联系我','Contact')][i];
+    const action=scene==='skills'?t('查看用法','View example'):[t('研究简介','Overview'),t('打开项目','Open project'),t('查看经历','Read more'),t('阅读笔记','Read note'),t('联系我','Contact')][i];
     const tips=[t('选择曲线上的研究点','Pick a point on the curve'),t('选择节点切换项目','Select a project node'),t('沿山脊探索经历','Explore the ridge'),t('选择书签翻页','Pick a bookmark'),t('点排球开始垫球挑战','Tap the ball to play')];
-    const markers=bio?'':sets[scene].map((a,k)=>{
-      const [x,y]=Stage.anchor(i,k,total());
-      return `<button class="marker" data-act="pick-${k}" aria-pressed="${index===k}" aria-label="${a.title}" title="${a.title}" style="left:${50+x*50}%;top:${50+y*50}%">
-        <span>${notes?num(k):''}</span>${scene==='journey'?`<small>${a.tag}</small>`:''}</button>`;
+    const markers=bio?'':sets[scene].slice(nodeStart(),nodeStart()+nodeCount()).map((a,j)=>{
+      const k=j+nodeStart();
+      const [x,y]=Stage.anchor(i,j,nodeCount());
+      return `<button class="marker" data-act="pick-${k}" aria-pressed="${index===k}" aria-label="${esc(a.title)}" data-title="${esc(a.title)}" style="left:${50+x*50}%;top:${50+y*50}%">
+        <span>${notes?num(k):''}</span>${scene==='journey'?`<small>${esc(a.date?a.date.slice(0,7).replace('-','.'):a.tag)}</small>`:''}</button>`;
     }).join('');
     return `<div class="topline">
       <a class="back" href="#home" aria-label="${t('返回首页','Return home')}">←　${sections[i][2]}</a>
       <div class="tabs">${tabs.map(([id,l])=>`<a href="#${id}" ${id===scene?'aria-current="page"':''}>${l}</a>`).join('')}</div></div>
       <div class="scene">
         <article class="copy">
-          <small class="kicker">${item.tag}</small>
-          <h1>${item.title}</h1><p>${item.sub}</p>
-          <div class="links">${bio?item.links:''}<button class="primary" data-act="${bio?'contact':'read'}">${action} ${arrow}</button></div>
+          <small class="kicker">${esc(item.tag)}${item.date?'　/　'+esc(item.date):''}</small>
+          <h1 class="${item.title.length>(lang==='zh'?12:28)?'long-title':''}">${esc(item.title)}</h1><p>${esc(item.sub)}</p>
+          <div class="links">${bio?item.links+(item.related[0]?'<a class="action" href="#'+item.related[0].path+'">'+esc(item.related[0].title)+' →</a>':''):''}<button class="primary" data-act="${bio?'contact':'read'}">${action} ${arrow}</button></div>
         </article>
         <div class="art">${bio?'<button class="spin" data-act="ball" aria-label="'+tips[i]+'"></button>':markers}
           ${bio?btn('ball',tips[i]+' ↗','tip serve'):'<small class="tip">'+tips[i]+'</small>'}
@@ -107,7 +119,8 @@
         ${btn('prev','←','arrow')}
         <small>${num(index)} <span>/ ${num(total()-1)}</span></small>
         ${btn('next','→','arrow')}
-      </div><span class="sr" aria-live="polite">${item.title}</span>`;
+        <button data-act="browse" class="browse"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" fill="none" aria-hidden="true"><path d="M1 3h2m2 0h10M1 8h2m2 0h10M1 13h2m2 0h10"/></svg>${scene==='skills'?t('查找 Skill','Find a skill'):t('本栏目录','Browse')}</button>
+      </div><span class="sr" aria-live="polite">${esc(item.title)}</span>`;
   }
   function paper(contact=false){
     const close=btn('close','×','close');
@@ -118,15 +131,19 @@
       <small>${num(index)} / ${num(total()-1)}</small>
       <button data-act="after">${t('下一页','Next')} →</button>
     </div>`;
+    const related=contact||!item.related.length?'':`<section class="related"><small>${t('继续探索','Explore further')}</small>
+      ${item.related.map(r=>`<a href="#${r.path}"><span>${esc(r.label)}</span><strong>${esc(r.title)}</strong>${arrow}</a>`).join('')}</section>`;
     const text=contact?`<small>SHANGHAI / UTC+8</small><h2 id="paperTitle">${d.heroTitle}</h2>
       <p>${t('联系邮箱','Email')}</p><a class="address" href="mailto:${mail}">${mail}</a>
       <div class="actions">${btn('copy',d.btnCopyEmail,'action')}${ext(github,'GitHub')}</div>
       <p class="credit">${t('《生成式人工智能及编程实践》 · 2026 年秋','Generative AI and Programming · Fall 2026')}<br>${d.footerNote}</p>`:
-      `<small>${item.tag}</small><h2 id="paperTitle">${scene==='notes'?item.sub:item.title}</h2>
-      ${scene==='notes'?'':`<b>${item.sub}</b>`}
-      ${item.body.map(v=>Array.isArray(v)?`<h3>${v[0]}</h3><p>${v[1]}</p>`:`<p>${v}</p>`).join('')}
-      ${item.extra}<div class="actions">${item.links}</div>`;
-    reader.innerHTML=`<div class="paper-head">SG / ${paperLabel} ${close}</div><article>${text}</article>${adjacent}`;
+      `<div class="meta"><small>${esc(item.tag)}${item.date?'　/　'+esc(item.date):''}</small>
+      ${item.topics.map((word,i)=>btn('topic-'+i,esc(word),'topic')).join('')}</div>
+      <h2 id="paperTitle">${esc(item.title)}</h2><b>${esc(item.sub)}</b>
+      ${item.body.map(v=>Array.isArray(v)?`<h3>${esc(v[0])}</h3><p>${esc(v[1])}</p>`:`<p>${esc(v)}</p>`).join('')}
+      ${item.extra}<div class="actions">${item.task?btn('copyTask',t('复制指令','Copy prompt'),'action'):''}${item.links}</div>${related}`;
+    const share=contact?'':btn('share',t('复制链接','Copy link'),'share');
+    reader.innerHTML=`<div class="paper-head">SG / ${paperLabel} ${share}${close}</div><article>${text}</article>${adjacent}`;
     reader.querySelector('.close').ariaLabel=t('关闭','Close');
     if(!reader.open){
       lastOpener=document.activeElement===document.body?main.querySelector('.primary'):document.activeElement;
@@ -134,11 +151,19 @@
     }
     reader.scrollTop=0;
   }
+  const finder=window.SiteSearch?.mount({portfolio,glyph,closeMenu,mail,select(path){
+    // Search links directly to the reader. Closing it reveals the matched chapter.
+    history.pushState(null,'','#'+path);
+    route();
+    if(!reader.open)main.focus({preventScroll:true});
+  }});
   function route(){
+    finder?.close();
     window.Playground?.leave();
     const [name,n,mode]=location.hash.slice(1).split('/');
     const next=Object.hasOwn(sets,name)?name:'home';
-    const i=next!=='home'&&Number.isInteger(+n)&&+n>=0&&+n<sets[next].length?+n:0;
+    const named=next==='home'?-1:sets[next].findIndex(x=>x.id===n||x.legacy!=null&&String(x.legacy)===n);
+    const i=named>=0?named:next!=='home'&&Number.isInteger(+n)&&+n>=0&&+n<sets[next].length?+n:0;
     const same=scene===next&&index===i&&main.firstElementChild;
     if(reader.open){
       const toast=$('toast');
@@ -159,7 +184,7 @@
         main.querySelector('[data-act="prev"]').ariaLabel=t('上一项','Previous');
         main.querySelector('.arrow[data-act="next"]').ariaLabel=t('下一项','Next');
       }
-      Stage.set(scene,sections.findIndex(s=>s[0]===group()),index,total());
+      Stage.set(scene,sections.findIndex(s=>s[0]===group()),index-nodeStart(),nodeCount());
       window.Playground?.visit(sections.findIndex(s=>s[0]===group()));
       if(prior&&scene!=='home'){
         const focus=prior.startsWith('pick-')?main.querySelector('.marker[aria-pressed=true], .primary'):main.querySelector(`[data-act="${prior}"]`);
@@ -181,7 +206,7 @@
   function turnPage(delta){
     const i=wrap(index+delta);
     // The open reader and the card beneath it always share the same index.
-    history.replaceState(null,'','#'+scene+'/'+i+'/read');
+    history.replaceState(null,'','#'+pathFor(i)+'/read');
     route();
     const el=reader.querySelector(delta>0?'[data-act="after"]':'[data-act="before"]');
     el?.focus({preventScroll:true});
@@ -192,7 +217,7 @@
       main.querySelectorAll('.sat')[chosen].focus({preventScroll:true});
       if(hover!==chosen)preview(chosen);
     }
-    else go(scene+'/'+wrap(i),true);
+    else go(pathFor(wrap(i)),true);
   }
   function step(delta){
     turnTo((scene==='home'?(hover<0?(delta>0?-1:0):hover):index)+delta);
@@ -200,7 +225,7 @@
   function dismiss(){
     if(reader.open){
       if(history.state?.detail)history.back();
-      else go(scene+'/'+index,true);
+      else go(pathFor(index),true);
     }
     else if(nav.classList.contains('open')){closeMenu();$('menu').focus();}
     else if(scene!=='home')go('home');
@@ -218,9 +243,9 @@
     gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.085);
     osc.connect(gain).connect(audio.destination);osc.start();osc.stop(audio.currentTime+.09);
   }
-  async function copy(){
-    let msg=d.toastCopied;
-    try{await navigator.clipboard.writeText(mail);}catch{msg=d.toastCopyFailed;}
+  async function copy(task,share=false){
+    let msg=share?t('已复制链接','Link copied'):task?t('已复制示例指令','Prompt copied'):d.toastCopied;
+    try{await navigator.clipboard.writeText(task||mail);}catch{msg=share?task:task?t('请手动复制示例指令','Select and copy the prompt manually'):d.toastCopyFailed;}
     const toast=$('toast');
     if(reader.open)reader.append(toast);toast.textContent=msg;
     clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.textContent='',2600);
@@ -241,11 +266,11 @@
     $('menu').setAttribute('aria-expanded',String(open));
     if(open&&!e.detail)nav.querySelector('a')?.focus();
   };
-  $('email').onclick=()=>go(scene+'/'+index+'/contact');
+  $('email').onclick=()=>go(pathFor(index)+'/contact');
   reader.addEventListener('cancel',e=>{e.preventDefault();dismiss();});
 
   document.addEventListener('click',e=>{
-    if(e.target.closest('#arcade'))return;
+    if(e.target.closest('#arcade,#finder'))return;
     if(e.target===reader){dismiss();return;}
     const el=e.target.closest('a,button');
     if(!el){if(!e.target.closest('nav'))closeMenu();return;}
@@ -261,13 +286,20 @@
     if(act==='prev'||act==='next')step(act==='next'?1:-1);
     if(act?.startsWith('pick-')){
       const n=Number(act.slice(5));
-      if(index===n&&scene!=='about')go(scene+'/'+index+'/read');
+      if(index===n&&scene!=='about')go(pathFor(index)+'/read');
       else turnTo(n);
     }
-    if(act==='read'||act==='contact')go(scene+'/'+index+'/'+act);
+    if(act==='read'||act==='contact')go(pathFor(index)+'/'+act);
     if(act==='close')dismiss();
     if(act==='before'||act==='after')turnPage(act==='after'?1:-1);
     if(act==='copy')copy();
+    if(act==='copyTask')copy(current().task);
+    if(act==='browse')finder.open(scene,'',true);
+    if(act?.startsWith('topic-'))finder.open('',current().topics[+act.slice(6)]);
+    if(act==='share'){
+      const base=/^https?:$/.test(location.protocol)?location.href.split('#')[0]:'https://funnyyanng.github.io/index.html';
+      copy(base+'#'+pathFor(index)+'/read',true);
+    }
   });
   for(const kind of ['pointerover','focusin'])main.addEventListener(kind,e=>{
     const sector=e.target.closest('.sat');
@@ -278,7 +310,7 @@
     if(sector&&!sector.contains(e.relatedTarget)&&e.pointerType!=='touch'&&hover===+sector.dataset.sector)preview(-1);
   });
   addEventListener('keydown',e=>{
-    if($('arcade')?.open||e.defaultPrevented)return;
+    if($('finder').open||$('arcade')?.open||e.defaultPrevented)return;
     if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;
     if(reader.open){
       if(reader.querySelector('.turn-page')&&['ArrowLeft','ArrowRight'].includes(e.key)){
