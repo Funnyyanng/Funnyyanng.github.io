@@ -229,3 +229,12 @@ dialog :focus-visible{outline-color:#555}
  .home.multi .art{margin-bottom:38px}
 }
 
+/* Keep labels legible as the bright edge of the disk crosses the index. */
+@media(min-width:760px){
+ .home .intro::before{
+   content:"";position:absolute;inset:-4% -16% -6% -10%;pointer-events:none;z-index:-1;
+   background:linear-gradient(90deg,transparent,#070707bd 13%,#070707df 87%,transparent);
+   mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent)
+ }
+ .home .pick small,.home .pick svg{color:#c3c2bd}
+}
