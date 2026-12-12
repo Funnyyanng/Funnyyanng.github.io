@@ -71,7 +71,7 @@
       const order=Math.abs(n);
       if(order>limit)return '';
       return `<button data-act="${n?'pick-'+i:'read'}" class="file f${n+2}" style="--order:${order};--n:${n}" aria-label="${item.title}">
-        <span class="file-top">${scene==='notes'?t('研究手稿','FIELD NOTES'):item.tag} <b>${num(i)}</b></span>
+        <span class="file-top">${scene==='notes'?t('研究笔记','FIELD NOTES'):item.tag} <b>${num(i)}</b></span>
         ${img(item.art)}
         <strong>${item.title}</strong>
         <span class="subtitle">${scene==='notes'?item.tag.split('·').pop():item.sub}</span>
@@ -102,14 +102,14 @@
       root==='journey'?[['journey',t('学习与实践','Experience')],['awards',t('竞赛','Awards')],['other',t('模拟与调研','Studies')]]:[];
     const kicker=sections.find(a=>a[0]===root);
     const body=scene==='about'?about(item):scene==='journey'?journey(item):root==='engineering'?consoleView(item):fan();
-    const more=scene==='notes'?t('翻开手稿','Read notes'):root==='engineering'?t('打开项目','Open project'):scene==='research'?t('研究简介','Read overview'):scene==='journey'?t('了解经历','My role'):t('查看详情','View details');
+    const more=scene==='notes'?t('阅读笔记','Read notes'):root==='engineering'?t('打开项目','Open project'):scene==='research'?t('研究简介','Read overview'):scene==='journey'?t('了解经历','My role'):t('查看详情','View details');
     return `<div class="topline"><a class="back" aria-label="${t('返回首页','Return home')}" href="#home">← <span>${t('首页','Home')}</span></a>
       <div class="tabs">${tabs.length?tabs.map(([id,l])=>`<a href="#${id}" ${id===scene?'aria-current="page"':''}>${l}</a>`).join(''):kicker[3]}</div>
       <small>${num(index)} / ${num(total()-1)}</small></div>
       <div class="stage">${body}</div>
       <div class="controls">
         ${btn('prev','←','arrow')}
-        ${scene==='about'?btn(index===total()-1?'contact':'next',index===total()-1?t('联系我','Contact'):t('下一章','Next chapter'),'primary'):btn('read',more,'primary')}
+        ${scene==='about'?btn(index===total()-1?'contact':'next',index===total()-1?t('联系我','Contact'):t('下一项','Next'),'primary'):btn('read',more,'primary')}
         ${btn('next','→','arrow')}
       </div><div class="dots" ${scene==='journey'?'hidden':''}>${sets[scene].map((a,i)=>`<button data-act="pick-${i}" aria-label="${a.title}" aria-pressed="${i===index}"></button>`).join('')}</div>
       <span class="sr" aria-live="polite">${item.title}</span>`;
@@ -124,7 +124,7 @@
       <button data-act="after">${t('下一页','Next')} →</button>
     </div>`;
     const text=contact?`<small>SHANGHAI / UTC+8</small><h2 id="paperTitle">${d.heroTitle}</h2>
-      <p>${t('欢迎交流投研、代码，或下一场排球赛。','I’d love to hear about your research, your code or your next volleyball match.')}</p><a class="address" href="mailto:${mail}">${mail}</a>
+      <p>${t('联系邮箱','Email')}</p><a class="address" href="mailto:${mail}">${mail}</a>
       <div class="actions">${btn('copy',d.btnCopyEmail,'action')}${ext(github,'GitHub')}</div>
       <p class="credit">${t('《生成式人工智能及编程实践》 · 2026 年秋','Generative AI and Programming · Fall 2026')}<br>${d.footerNote}</p>`:
       `<small>${item.tag}</small><h2 id="paperTitle">${scene==='notes'?item.sub:item.title}</h2>
