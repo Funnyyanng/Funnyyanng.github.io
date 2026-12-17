@@ -94,8 +94,24 @@ function setup(){
  $('l-lang').onclick=()=>{$('lang').click();$('l-lang').focus({preventScroll:true})};
  root.querySelectorAll('[data-idx]').forEach(b=>b.onclick=()=>change(+b.dataset.idx));
 }
+const photoAlt=(v,i)=>v.caption||t(v.alt,v.altEn)||t('照片 ','Photo ')+num(i);
 function gallery(photos){
- return `<div class="l-gallery">${photos.map((v,i)=>`<button data-photo="${i}" aria-label="${esc(v.caption||t('照片','Photo')+' '+num(i))}"><img src="${v.url}" loading="lazy" alt="${esc(v.caption)}">${v.caption?`<span>${esc(v.caption)}</span>`:''}</button>`).join('')}</div>`
+ const card=(v,i)=>{
+  const size=v.w&&v.h?' width="'+v.w+'" height="'+v.h+'" style="--ratio:'+(v.w/v.h)+'"':'';
+  const alt=esc(photoAlt(v,i));
+  return `<button data-photo="${i}" aria-label="${alt}" style="--ratio:${v.w/v.h||1}"><img src="${esc(v.thumb||v.url)}"${size} loading="${i<3?'eager':'lazy'}" decoding="async" alt="${alt}">${v.caption?`<span>${esc(v.caption)}</span>`:''}</button>`
+ };
+ if(!photos.every(v=>v.w&&v.h))return '<div class="l-gallery">'+photos.map(card).join('')+'</div>';
+ // Group images into rows by their native proportions, in album order.
+ const rows=[];
+ for(let i=0;i<photos.length;){
+  const from=i;
+  let ratio=0;
+  do {const v=photos[i++];ratio+=v.w/v.h}while(i<photos.length&&ratio<1.92&&i-from<3);
+  if(photos.length-i===1&&i-from<3)i++;
+  rows.push('<div class="photo-strip">'+photos.slice(from,i).map((p,k)=>card(p,from+k)).join('')+'</div>')
+ }
+ return '<div class="l-gallery album">'+rows.join('')+'</div>'
 }
 let lightbox=null;
 function light(photos,i){
@@ -103,13 +119,22 @@ function light(photos,i){
   i=(i+step+photos.length)%photos.length;
   const a=photos[i];
   modal.querySelector('img').src=a.url;
-  modal.querySelector('img').alt=a.caption;
+  modal.querySelector('img').alt=photoAlt(a,i);
   modal.querySelector('.l-cap').textContent=[a.caption,num(i)+' / '+String(photos.length).padStart(2,'0')].filter(Boolean).join('　');
  };
  modal.className='lifebox light';modal.ariaLabel=t('照片浏览','Photo viewer');
  modal.innerHTML=closeBtn()+'<img alt=""><div class="l-view"><button id="lp" aria-label="Previous">←</button><span class="l-cap" aria-live="polite"></span><button id="ln" aria-label="Next">→</button></div>';
  $('lp').onclick=()=>move(-1);$('ln').onclick=()=>move(1);
  if(photos.length===1)$('lp').hidden=$('ln').hidden=true;
+ const image=modal.querySelector('img');
+ let touch;
+ image.ontouchstart=e=>{touch=e.touches.length===1?e.touches[0]:null};
+ image.ontouchend=e=>{
+  if(!touch||e.touches.length||!e.changedTouches.length)return;
+  const dx=e.changedTouches[0].clientX-touch.clientX,dy=e.changedTouches[0].clientY-touch.clientY;
+  if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.6)move(dx<0?1:-1);
+  touch=null
+ };
  lightbox=move;move(0);modal.showModal()
 }
 function stats(){
@@ -153,6 +178,7 @@ function render(){
   if(id==='volleyball')left=`<p>${t(a.copy,a.english)}</p>`;
   if(id==='fitness'&&!data.stats.length&&!pics.length)left=`<p>${t('还没有公开的训练记录。','No training records shared yet.')}</p>`;
   if(!pics.length&&id!=='fitness')left+=`<small class="l-empty">${t('相册里还没有照片。','No photos in this album yet.')}</small>`;
+  if(id==='photography'&&pics.length)left+='<div class="photo-total">'+t(pics.length+' 张照片',pics.length+(pics.length===1?' photograph':' photographs'))+'</div>';
   const numbers=id==='fitness'?stats():'';
   right=numbers+(pics.length?gallery(pics):numbers?'':cover(id==='fitness'?fitness:id==='volleyball'?volleyball:filter==='food'?food:photo))
  }

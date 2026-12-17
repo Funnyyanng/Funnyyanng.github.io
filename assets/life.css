@@ -378,3 +378,23 @@ html:lang(en) .index-row{grid-template-columns:7em 1fr}
 .city-pills button[data-more]:before{content:none}
 .city-pills button{max-width:100%;overflow-wrap:anywhere}
 .add-town .two>*{min-width:0}
+
+/* Size each strip using the original frames so both orientations stay intact. */
+#beyond:has(.album){overflow:clip}
+.l-stage.photography:has(.album){align-items:start}
+.photography:has(.album) .l-copy{align-self:start}
+.photo-total{margin-top:20px;font-size:12px;letter-spacing:.06em;color:#686456}
+.l-gallery.album{display:grid;columns:auto;gap:clamp(7px,1.05vw,20px)}
+.photo-strip{display:flex;gap:clamp(7px,1.05vw,20px);align-items:start}
+.album .photo-strip button{flex:var(--ratio) 1 0;min-width:0;margin:0;padding:0;background:#ded7ca}
+.album .photo-strip img{display:block;width:100%;height:auto;max-height:none;aspect-ratio:var(--ratio)}
+.album .photo-strip button:focus-visible{outline-offset:2px}
+.lifebox.light img{touch-action:pan-y pinch-zoom}
+@media(min-width:760px){
+ .photography:has(.album) .l-copy{position:sticky;top:28svh;margin-top:clamp(52px,15svh,172px)}
+}
+@media(max-width:759px){
+ .photo-total{margin-top:8px;font-size:11px}
+ .l-stage.photography:has(.album){align-items:stretch}
+ .album .photo-strip:has(>button:only-child){max-width:100%}
+}
