@@ -414,3 +414,26 @@ html:lang(en) .index-row{grid-template-columns:7em 1fr}
  .court-nav{margin-top:2px}
 }
 @media(min-width:760px){html:lang(zh) .volleyball .l-copy p{max-width:16em}}
+
+/* Keep the training data beside the two uncropped photos. */
+.fitness:has(.training-data) .l-copy{position:static}
+.fitness .l-gallery.album{width:min(100%,86svh,970px);margin-inline:auto}
+.training-data{max-width:390px;margin-top:clamp(18px,3.4svh,36px)}
+.training-data dl{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--rule);padding:clamp(12px,2vh,22px) 0;gap:6px;margin:0}
+.training-data dl:last-child{padding-bottom:0}
+.training-data dt{font:500 clamp(12px,1vw,16px)/1.4 system-ui;color:#48534e}
+.training-data dd{font:400 clamp(26px,3vw,50px)/1.1 var(--serif);font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.035em;margin:5px 0 0;white-space:nowrap}
+.training-data dd span{font:clamp(11px,.88vw,15px) var(--mono);letter-spacing:0;color:#525d57;margin-left:-.3em}
+@media(max-width:759px){
+ .fitness .l-gallery.album{width:min(100%,56svh)}
+ .training-data{margin:12px 0 0;max-width:none}
+ .training-data dl{padding:9px 0}
+ .training-data dd{font-size:clamp(25px,7.5vw,35px);margin-top:2px}
+ .fitness .l-copy h1{margin-top:9px}
+}
+@media(max-width:759px) and (max-height:740px){
+ .fitness .l-gallery.album{width:clamp(240px,145svh - 590px,100%)}
+ .fitness.l-stage{gap:12px;padding:6px 0 14px}
+ .training-data{margin-top:6px}
+ .training-data dl{padding:6px 0}
+}

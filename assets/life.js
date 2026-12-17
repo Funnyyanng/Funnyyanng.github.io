@@ -79,7 +79,7 @@ function tags(){
   const names=data.pictures.filter(v=>v.section===a.id).map(v=>v.caption);
   if(a.id==='travel')names.push(...data.places.map(v=>v.name+' '+(v.en||'')));
   if(a.id==='games')names.push(...data.games);
-  if(a.id==='fitness')names.push(...data.stats.map(v=>v.name));
+  if(a.id==='fitness')names.push(...data.stats.map(v=>[v.name,v.en].filter(Boolean).join('|')));
   return {...a,tags:[a.tags,...names].join('|')};
  })
 }
@@ -186,6 +186,10 @@ function light(photos,i,onMove){
  };
  lightbox=move;move(0);modal.showModal()
 }
+function fitnessSummary(){
+ const group=rows=>'<dl>'+rows.map(r=>`<div><dt>${esc(t(r.name,r.en||r.name))}</dt><dd>${esc(String(r.value))} <span>${esc(r.unit)}</span></dd></div>`).join('')+'</dl>';
+ return '<div class="training-data">'+['body','strength'].map(k=>group(data.stats.filter(r=>r.group===k))).join('')+'</div>'
+}
 function stats(){
  const groups=new Map();
  for(const row of data.stats){const k=row.name+' ('+row.unit+')';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(row)}
@@ -228,7 +232,9 @@ function render(){
   if(id==='fitness'&&!data.stats.length&&!pics.length)left=`<p>${t('还没有公开的训练记录。','No training records shared yet.')}</p>`;
   if(!pics.length&&id!=='fitness')left+=`<small class="l-empty">${t('相册里还没有照片。','No photos in this album yet.')}</small>`;
   if(id==='photography'&&pics.length)left+='<div class="photo-total">'+t(pics.length+' 张照片',pics.length+(pics.length===1?' photograph':' photographs'))+'</div>';
-  const numbers=id==='fitness'?stats():'';
+  const compact=id==='fitness'&&data.stats.length&&data.stats.every(r=>!r.date&&['body','strength'].includes(r.group));
+  if(compact)left+=fitnessSummary();
+  const numbers=id==='fitness'&&!compact?stats():'';
   right=numbers+(pics.length?(id==='volleyball'?'':gallery(pics)):numbers?'':cover(id==='fitness'?fitness:id==='volleyball'?volleyball:filter==='food'?food:photo))
  }
  $('journal').className='l-stage '+id;
