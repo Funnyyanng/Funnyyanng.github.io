@@ -921,6 +921,7 @@
     requestAnimationFrame(loop);
   }
   function keys(e){
+    if(document.body.classList.contains('inLife'))return;
     if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing||$('finder')?.open||$('reader').open)return;
     if(modal.open)return;
     if(e.key==='~'||e.code==='Backquote'){e.preventDefault();open('terminal');return;}

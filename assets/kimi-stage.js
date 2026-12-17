@@ -132,7 +132,7 @@
     if(media.matches&&buffer)paint();
   }
   function resize(){
-    if(!ctx||!lc||!art)return;
+    if(!ctx||!lc||!art||document.body.classList.contains('inLife'))return;
     const box=art.getBoundingClientRect();
     ratio=document.body.classList.contains("retro")?.35:min(1.5,devicePixelRatio||1,2070/innerWidth);
     canvas.width=Math.round(innerWidth*ratio);
@@ -285,7 +285,7 @@
   function loop(now){
     frame=0;
     const play=window.Playground;
-    if(document.hidden||play?.effects.blocked||(media.matches&&!play?.moving()))return;
+    if(document.hidden||document.body.classList.contains('inLife')||play?.effects.blocked||(media.matches&&!play?.moving()))return;
     const elapsed=min(65,now-last);
     if(elapsed>=(morph<1||drag||burst>0||flip<1||play?.effects.free?15:31)){
       last=now;

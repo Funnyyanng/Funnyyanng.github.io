@@ -52,8 +52,14 @@
     }
     entries.push({section:'about',slot:primary.sections.findIndex(([id])=>id==='about'),label:zh?'关于我':'About me',title:zh?'联系我':'Contact',sub:mail,
       path:'about/shawn/contact',fields:['联系我','邮箱','Contact','Email',mail].map(text=>({text,key:fold(text),weight:12}))});
+    const label=zh?'生活':'Life', slot=primary.sections.length;
+    for(const item of Beyond.items){
+      const title=zh?item.zh:item.en,sub=zh?item.copy:item.english;
+      const fields=[item.zh,item.en,item.copy,item.english,'生活','Life',...item.tags.split('|')].map((text,i)=>({text,key:fold(text),weight:i<2?13:i<4?5:3,show:i<4}));
+      entries.push({section:'life',scene:'life',slot,label,title,sub,fields,path:'life/'+item.id});
+    }
     entries.sort((a,b)=>a.slot-b.slot);
-    return {entries,sections:primary.sections};
+    return {entries,sections:[...primary.sections,['life','',label]]};
   }
   function rank(entries,query,scope){
     const words=[...new Set(query.trim().split(/\s+/).map(fold).filter(Boolean))];
@@ -124,7 +130,7 @@
       button.querySelector('span').textContent=t('搜索','Search');
       button.title=t('全站搜索','Site search')+'  ·  ⌘ K / Ctrl K';
       button.ariaLabel=$('findTitle').textContent=t('全站搜索','Site search');
-      input.placeholder=t('搜索项目、经历和笔记','Search projects, experience and notes');
+      input.placeholder=t('搜索项目、经历、笔记和爱好','Search projects, experience, notes and interests');
       $('findClose').ariaLabel=t('关闭搜索','Close search');
       $('findClose').querySelector('span').textContent=t('取消','Cancel');
       scopes.ariaLabel=t('搜索范围','Filter by section');
@@ -182,7 +188,7 @@
           suggestions.append(b);
         }
       }
-      $('matchCount').textContent=idle?t('全部内容 · '+results.length+' 条','All work · '+results.length):
+      $('matchCount').textContent=idle?t('全部内容 · '+results.length+' 条','All content · '+results.length):
         t(results.length+' 条结果',results.length+(results.length===1?' result':' results'));
       $('findHelp').hidden=!results.length;
     }
@@ -190,7 +196,7 @@
     function open(initial='',query='',exact=false){
       if(box.open||$('arcade').open)return;
       closeMenu();
-      catalog??=build(portfolio,lang,mail);
+      catalog=build(portfolio,lang,mail);
       scopes.replaceChildren();
       const filters=[['','',t('全部','All')],...catalog.sections];
       if(exact){
@@ -210,7 +216,7 @@
     function visit(i){
       const result=results[i];
       if(!result)return;
-      close();select(result.entry.path);
+      close();select(result.entry.path+(result.entry.path==='life/photography'&&/美食|food|料理|餐饮/i.test(input.value)?'/food':''));
     }
     button.onclick=()=>open();
     $('findClose').onclick=close;
@@ -239,7 +245,7 @@
       if(row)visit(+row.dataset.hit);
     });
     addEventListener('keydown',e=>{
-      if(e.defaultPrevented||e.isComposing||e.altKey||e.shiftKey||$('arcade').open)return;
+      if(document.querySelector('.lifebox[open]')||e.defaultPrevented||e.isComposing||e.altKey||e.shiftKey||$('arcade').open)return;
       const cmd=e.metaKey||e.ctrlKey;
       if(cmd?e.key.toLowerCase()!=='k':e.key!=='/'||e.target.closest('input,textarea,[contenteditable]'))return;
       e.preventDefault();

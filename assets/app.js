@@ -43,7 +43,9 @@
   const wrap=i=>(i+total())%total();
   function header(){
     document.documentElement.lang=t('zh-CN','en');
+    $('toLife').lastElementChild.textContent=t('生活','Life');
     nav.innerHTML=`<a href="#home" ${scene==='home'?'aria-current="page"':''}>${t('精选项目','Featured projects')}</a>`+sections.map(([id,,name])=>`<a href="#${id}" ${group()===id?'aria-current="page"':''}>${name}</a>`).join('');
+    nav.innerHTML+='<a href="#life">'+t('生活','Life')+'</a>';
     $('email').textContent=t('联系我','Contact')+' ↗';
     nav.ariaLabel=t('主导航','Main navigation');
     $('lang').textContent=t('EN','中文');
@@ -61,7 +63,7 @@
     '<path d="m1 25 10-17 5 8 5-11 10 20H1Zm9 0 6-9 6 9M6 25l7-12m6-2 7 14"/>',
     '<circle cx="16" cy="16" r="13"/><path d="M16 3c7 6 7 20 0 26-7-6-7-20 0-26ZM3 16h26M5 9q11 5 22 0M5 23q11-5 22 0"/>'
   ];
-  const glyph=i=>`<svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round">${marks[i]}</svg>`;
+  const glyph=i=>`<svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round">${marks[i]||Beyond.sun}</svg>`;
   const arrow='<svg class="diagonal" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.45" aria-hidden="true"><path d="M3 17 17 3M4 3h13v13"/></svg>';
   function featured(){
     const cards=SITE_DATA.featured.map(path=>{
@@ -73,7 +75,7 @@
     }).join('');
     return `<section class="featured" aria-labelledby="picks-title">
       <div class="pick-head"><h2 id="picks-title">${t('精选项目','Featured projects')}</h2>
-        <button data-act="directory" aria-haspopup="dialog" aria-controls="finder">${t('全部内容','All work')} <span>${CATALOG.entries.length}</span> →</button></div>
+        <button data-act="directory" aria-haspopup="dialog" aria-controls="finder">${t('全部内容','All content')} <span>${CATALOG.entries.length+Beyond.items.length}</span> →</button></div>
       ${cards}
     </section>`;
   }
@@ -175,7 +177,7 @@
     // Search links directly to the reader. Closing it reveals the matched chapter.
     history.pushState(null,'','#'+path);
     route();
-    if(!reader.open)main.focus({preventScroll:true});
+    if(!reader.open&&scene!=='life')main.focus({preventScroll:true});
   }});
   function route(){
     finder?.close();
@@ -192,6 +194,13 @@
       reader.close();
     }
     closeMenu();
+    if(name==='life'){
+      scene='life';hover=-1;
+      document.documentElement.lang=t('zh-CN','en');
+      Beyond.show(n,lang,mode);
+      return;
+    }
+    Beyond.hide();
     scene=next;index=i;
     if(!same){hover=-1;window.scrollTo(0,0);}
     if(!same){
@@ -341,7 +350,7 @@
     if(sector&&!sector.contains(e.relatedTarget)&&e.pointerType!=='touch'&&hover===+sector.dataset.sector)preview(-1);
   });
   addEventListener('keydown',e=>{
-    if($('finder').open||$('arcade')?.open||e.defaultPrevented)return;
+    if(scene==='life'||$('finder').open||$('arcade')?.open||e.defaultPrevented)return;
     if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;
     if(reader.open){
       if(reader.querySelector('.turn-page')&&['ArrowLeft','ArrowRight'].includes(e.key)){
