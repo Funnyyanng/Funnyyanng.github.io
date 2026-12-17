@@ -398,3 +398,19 @@ html:lang(en) .index-row{grid-template-columns:7em 1fr}
  .l-stage.photography:has(.album){align-items:stretch}
  .album .photo-strip:has(>button:only-child){max-width:100%}
 }
+
+/* Facing pages, sized to the natural proportions of each photograph. */
+.volleyball #l-body:has(.court-pair){width:min(100%,83svh,950px);justify-self:center}
+.court-pair{display:flex;align-items:center;gap:clamp(6px,.8vw,16px);aspect-ratio:1.6;touch-action:pan-y pinch-zoom}
+.court-pair button{display:flex;justify-content:center;align-items:center;flex-basis:0;min-width:0;height:100%;cursor:zoom-in}
+.court-pair img{display:block;width:100%;height:100%;object-fit:contain}
+.court-nav{display:flex;align-items:center;gap:10px;margin-top:7px}
+.court-nav span{font:12px var(--mono);letter-spacing:.08em;white-space:pre}
+.court-nav i{height:1px;background:var(--rule);flex:1;margin:0 8px}
+.court-nav button{width:44px;height:44px;font:24px/1 var(--serif);transition:color .2s}
+.court-nav button:hover{color:var(--red)}
+@media(max-width:759px){
+ .volleyball #l-body:has(.court-pair){width:min(100%,60svh);align-self:center}
+ .court-nav{margin-top:2px}
+}
+@media(min-width:760px){html:lang(zh) .volleyball .l-copy p{max-width:16em}}
