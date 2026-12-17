@@ -62,7 +62,7 @@ const data=JSON.parse($('lifeSeed').textContent),esc=PortfolioCatalog.esc;
 const cats={all:['全部','All'],street:['街头','Street'],nature:['风景','Landscape'],daily:['日常','Everyday'],food:['美食','Food']};
 const items=[
  {id:'travel',zh:'旅行',en:'Travel',name:'Atlas',title:'旅行足迹',copy:'从上海出发，记下走过的地方。',english:'Places I’ve visited, starting from Shanghai.',tags:'地图|足迹|城市|Atlas|map|上海|Shanghai'},
- {id:'volleyball',zh:'排球',en:'Volleyball',title:'球场相册',copy:'我在上海交通大学阳光排球队打球，也在练习二传。',english:'I play on SJTU’s Sunshine volleyball team and I’m working on my setting.',tags:'运动|阳光排球队|比赛|训练|二传|setter'},
+ {id:'volleyball',zh:'排球',en:'Volleyball',title:'球场相册',copy:'我在上海交通大学阳光排球队打副攻。',english:'I play middle blocker for SJTU’s Sunshine volleyball team.',tags:'运动|阳光排球队|比赛|训练|副攻|副攻手|middle blocker|middle hitter'},
  {id:'fitness',zh:'健身',en:'Fitness',title:'训练记录',copy:'健身成果与训练数据',english:'Progress photos and training log',tags:'训练|重量|运动|力量|数据|gym'},
  {id:'photography',zh:'摄影',en:'Photography',title:'摄影集',copy:'街头、风景、日常与美食。',english:'Street photography, landscapes, daily life and food.',tags:'照片|摄影集|美食|料理|餐饮|街头|风景|日常|Food|Photos'},
  {id:'games',zh:'游戏',en:'Gaming',title:'我玩的游戏',copy:'我的游戏清单',english:'Games I play',tags:'游戏清单|games'}
