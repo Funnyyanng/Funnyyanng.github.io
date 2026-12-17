@@ -73,7 +73,7 @@ const field=()=>items[index].id;
 const modal=document.createElement('dialog');modal.className='lifebox';modal.id='lifeDialog';document.body.append(modal);
 const closeBtn=()=>`<button class="lx" aria-label="${t('关闭','Close')}" data-dismiss>×</button>`;
 modal.addEventListener('click',e=>{if(e.target.closest('[data-dismiss]'))modal.close()});
-modal.onclose=()=>{modal.replaceChildren();modal.className='lifebox'};
+modal.onclose=()=>{lightbox=null;modal.replaceChildren();modal.className='lifebox'};
 function tags(){
  return items.map(a=>{
   const names=data.pictures.filter(v=>v.section===a.id).map(v=>v.caption);
@@ -95,71 +95,100 @@ function setup(){
  root.querySelectorAll('[data-idx]').forEach(b=>b.onclick=()=>change(+b.dataset.idx));
 }
 const photoAlt=(v,i)=>v.caption||t(v.alt,v.altEn)||t('照片 ','Photo ')+num(i);
-function gallery(photos){
- const card=(v,i)=>{
-  const size=v.w&&v.h?' width="'+v.w+'" height="'+v.h+'" style="--ratio:'+(v.w/v.h)+'"':'';
-  const alt=esc(photoAlt(v,i));
-  return `<button data-photo="${i}" aria-label="${alt}" style="--ratio:${v.w/v.h||1}"><img src="${esc(v.thumb||v.url)}"${size} loading="${i<3?'eager':'lazy'}" decoding="async" alt="${alt}">${v.caption?`<span>${esc(v.caption)}</span>`:''}</button>`
- };
- if(!photos.every(v=>v.w&&v.h))return '<div class="l-gallery">'+photos.map(card).join('')+'</div>';
- // Group images into rows by their native proportions, in album order.
- const rows=[];
- for(let i=0;i<photos.length;){
-  const from=i;
-  let ratio=0;
-  do {const v=photos[i++];ratio+=v.w/v.h}while(i<photos.length&&ratio<1.92&&i-from<3);
-  if(photos.length-i===1&&i-from<3)i++;
-  rows.push('<div class="photo-strip">'+photos.slice(from,i).map((p,k)=>card(p,from+k)).join('')+'</div>')
+// Each collection remembers its own position across language and section changes.
+const positions=new Map();
+function swipePhotos(node,step){
+ let start;
+ node.ontouchstart=e=>{start=e.touches.length===1?e.touches[0]:null};
+ node.ontouchcancel=()=>{start=null};
+ node.ontouchend=e=>{
+  const first=start;start=null;
+  if(!first||e.touches.length||!e.changedTouches.length)return;
+  const dx=e.changedTouches[0].clientX-first.clientX,dy=e.changedTouches[0].clientY-first.clientY;
+  if(Math.abs(dx)>45&&Math.abs(dx)>1.6*Math.abs(dy)){
+   if(e.cancelable)e.preventDefault();
+   step(dx<0?1:-1)
+  }
  }
- return '<div class="l-gallery album">'+rows.join('')+'</div>'
 }
-let courtPage=0;
-function mountCourt(photos){
- const book=$('l-body'),pages=Math.ceil(photos.length/2);
- book.innerHTML='<div class="court-pair"></div><div class="court-nav"><span aria-live="polite" aria-atomic="true"></span><i></i><button aria-label="'+t('上一组','Previous pair')+'">←</button><button aria-label="'+t('下一组','Next pair')+'">→</button></div>';
+function mountAlbum(book,photos,key){
+ const total=photos.length,spread=key.startsWith('photography/')?3:2;
+ const state=positions.get(key)||{at:0,sheet:false};
+ positions.set(key,state);
+ state.at=Math.min(state.at,total-1);
+ if(total<=spread)state.sheet=false;
+ book.innerHTML=`<div class="album-frame"></div>
+ <div class="album-nav"><span aria-live="polite" aria-atomic="true"></span><i></i>
+ <button class="album-switch"></button>
+ <button aria-label="${t('上一组','Previous group')}">←</button>
+ <button aria-label="${t('下一组','Next group')}">→</button></div>`;
  const frame=book.firstElementChild,nav=book.lastElementChild;
- const [prev,next]=nav.querySelectorAll('button');
- if(pages<2)prev.hidden=next.hidden=true;
- function turn(page){
-  courtPage=(page+pages)%pages;
-  const start=courtPage*2,pair=photos.slice(start,start+2);
+ const [toggle,prev,next]=nav.querySelectorAll('button');
+ const size=()=>state.sheet?21:spread;
+ nav.hidden=total<=spread;
+ function draw(){
+  const from=Math.floor(state.at/size())*size(),end=Math.min(from+size(),total),n=end-from;
+  frame.className='album-frame '+(state.sheet?'contact-sheet':n===3?'triptych':n===2?'diptych':'single');
   frame.replaceChildren();
-  for(const [j,p] of pair.entries()){
-   const k=start+j,b=document.createElement('button'),img=new Image();
+  if(state.sheet){
+   const count=Math.min(total,21);
+   const cols=count===21?7:Math.round(Math.sqrt(count*1.85)),small=Math.ceil(Math.sqrt(count));
+   frame.classList.toggle('full-sheet',n===21);
+   frame.style.setProperty('--cols',cols);
+   frame.style.setProperty('--small',small);
+   frame.style.setProperty('--rows',Math.ceil(count/cols));
+   frame.style.setProperty('--mobile-rows',Math.ceil(count/small))
+  }
+  for(let k=from;k<end;k++){
+   const p=photos[k],b=document.createElement('button'),img=new Image();
+   b.dataset.photo=k;
+   img.draggable=false;
    img.alt=photoAlt(p,k);
-   img.width=p.w;img.height=p.h;
-   img.srcset=p.thumb&&p.w&&p.h?p.thumb+' '+Math.round(600*Math.min(1,p.w/p.h))+'w, '+p.url+' '+p.w+'w':'';
-   img.sizes='(max-width:759px) 50vw, 34vw';
-   img.src=p.url;
-   b.style.flexGrow=2*(p.w/p.h||1);
+   if(p.w&&p.h){img.width=p.w;img.height=p.h;b.style.flexGrow=2*p.w/p.h}
+   const preview=state.sheet||(n===3&&k!==from);
+   img.src=preview&&p.thumb?p.thumb:p.url;
    b.setAttribute('aria-label',t('放大查看','Enlarge')+' · '+img.alt);
    b.append(img);
-   b.onclick=()=>light(photos,k,i=>{if(Math.floor(i/2)!==courtPage)turn(Math.floor(i/2))});
+   if(state.sheet){
+    const tag=document.createElement('small');
+    tag.textContent=num(k);b.append(tag)
+   }
+   b.onclick=()=>{
+    light(photos,k,i=>{state.at=i});
+    modal.addEventListener('close',()=>{
+     if(!book.isConnected||root.hidden)return;
+     if(state.at<from||state.at>=end)draw();
+     frame.querySelector('[data-photo="'+state.at+'"]')?.focus({preventScroll:true})
+    },{once:true})
+   };
    frame.append(b)
   }
-  nav.firstElementChild.textContent=num(start)+(pair.length>1?' – '+num(start+1):'')+'  /  '+num(photos.length-1);
+  nav.firstElementChild.textContent=num(from)+(n>1?' – '+num(end-1):'')+' / '+num(total-1);
+  nav.querySelector('i').style.setProperty('--read',end/total*100+'%');
+  toggle.textContent=state.sheet?t('返回画廊','Back to gallery'):t('全部照片','All photos');
+  prev.hidden=next.hidden=total<=size()
  }
- prev.onclick=()=>turn(courtPage-1);
- next.onclick=()=>turn(courtPage+1);
+ function turn(step){
+  const pages=Math.ceil(total/size());
+  if(pages<2)return;
+  state.at=((Math.floor(state.at/size())+step+pages)%pages)*size();
+  draw()
+ }
+ toggle.onclick=()=>{state.sheet=!state.sheet;draw()};
+ prev.onclick=()=>turn(-1);next.onclick=()=>turn(1);
  book.onkeydown=e=>{
   if(!['ArrowLeft','ArrowRight'].includes(e.key)||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
   e.stopPropagation();e.preventDefault();
-  const k=Array.from(frame.children).indexOf(e.target);
-  turn(courtPage+(e.key==='ArrowLeft'?-1:1));
-  if(k>=0)(frame.children[k]||frame.firstElementChild).focus({preventScroll:true})
+  const step=e.key==='ArrowLeft'?-1:1;
+  if(frame.contains(e.target)){
+   const k=Number(e.target.closest('button').dataset.photo);
+   state.at=(k+step+total)%total;
+   if(Math.floor(k/size())!==Math.floor(state.at/size()))draw();
+   frame.querySelector('[data-photo="'+state.at+'"]').focus({preventScroll:true})
+  }else turn(step)
  };
- let touch;
- frame.ontouchstart=e=>{touch=e.touches.length===1?e.touches[0]:null};
- frame.ontouchend=e=>{
-  if(!touch||e.touches.length||!e.changedTouches.length)return;
-  const dx=e.changedTouches[0].clientX-touch.clientX,dy=e.changedTouches[0].clientY-touch.clientY;
-  if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.6){
-   if(e.cancelable)e.preventDefault();
-   turn(courtPage+(dx<0?1:-1))
-  }
-  touch=null
- };
- turn(courtPage)
+ swipePhotos(frame,turn);
+ draw()
 }
 let lightbox=null;
 function light(photos,i,onMove){
@@ -176,14 +205,7 @@ function light(photos,i,onMove){
  $('lp').onclick=()=>move(-1);$('ln').onclick=()=>move(1);
  if(photos.length===1)$('lp').hidden=$('ln').hidden=true;
  const image=modal.querySelector('img');
- let touch;
- image.ontouchstart=e=>{touch=e.touches.length===1?e.touches[0]:null};
- image.ontouchend=e=>{
-  if(!touch||e.touches.length||!e.changedTouches.length)return;
-  const dx=e.changedTouches[0].clientX-touch.clientX,dy=e.changedTouches[0].clientY-touch.clientY;
-  if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.6)move(dx<0?1:-1);
-  touch=null
- };
+ swipePhotos(image,move);
  lightbox=move;move(0);modal.showModal()
 }
 function fitnessSummary(){
@@ -225,17 +247,22 @@ function render(){
   left=data.games.length?`<p class="play-titles">${data.games.map(esc).join(t('、',', '))}</p>`:`<p>${t('游戏清单还没更新。','No titles added yet.')}</p>`;
  }else{
   if(id==='photography'){
-   left=`<div class="l-filters">${Object.entries(cats).map(([k,v])=>`<button aria-pressed="${filter===k}" data-cat="${k}">${t(...v)}</button>`).join('')}</div>`;
-   if(filter!=='all')pics=pics.filter(p=>p.cat===filter)
+   const choices=Object.entries(cats).filter(([k])=>k==='all'||k===filter||pics.some(p=>p.cat===k));
+   if(choices.length>2||(filter!=='all'&&!pics.some(p=>p.cat===filter)))left=`<div class="l-filters">${choices.map(([k,v])=>`<button aria-pressed="${filter===k}" data-cat="${k}">${t(...v)}</button>`).join('')}</div>`;
+   if(filter!=='all')pics=pics.filter(p=>p.cat===filter);
+   if(pics.length){
+    const label=choices.length===2?'<b>'+t(...choices[1][1])+'</b>':'';
+    left+='<div class="photo-total">'+label+t(pics.length+' 张照片',pics.length+(pics.length===1?' photograph':' photographs'))+'</div>'
+   }
   }
   if(id==='volleyball')left=`<p>${t(a.copy,a.english)}</p>`;
   if(id==='fitness'&&!data.stats.length&&!pics.length)left=`<p>${t('还没有公开的训练记录。','No training records shared yet.')}</p>`;
   if(!pics.length&&id!=='fitness')left+=`<small class="l-empty">${t('相册里还没有照片。','No photos in this album yet.')}</small>`;
-  if(id==='photography'&&pics.length)left+='<div class="photo-total">'+t(pics.length+' 张照片',pics.length+(pics.length===1?' photograph':' photographs'))+'</div>';
+
   const compact=id==='fitness'&&data.stats.length&&data.stats.every(r=>!r.date&&['body','strength'].includes(r.group));
   if(compact)left+=fitnessSummary();
   const numbers=id==='fitness'&&!compact?stats():'';
-  right=numbers+(pics.length?(id==='volleyball'?'':gallery(pics)):numbers?'':cover(id==='fitness'?fitness:id==='volleyball'?volleyball:filter==='food'?food:photo))
+  right=numbers+(pics.length?'<div class="photo-book"></div>':numbers?'':cover(id==='fitness'?fitness:id==='volleyball'?volleyball:filter==='food'?food:photo))
  }
  $('journal').className='l-stage '+id;
  $('journal').innerHTML=`<section class="l-copy"><div class="l-label">BEYOND <span>✳</span> ${num(index)} / 05</div>
@@ -265,8 +292,11 @@ function render(){
   filter=b.dataset.cat;history.replaceState(null,'','#life/photography/'+filter);
   render();root.querySelector('[data-cat][aria-pressed=true]').focus({preventScroll:true})
  });
- if(id==='volleyball'&&pics.length)mountCourt(pics);
- root.querySelectorAll('[data-photo]').forEach(b=>b.onclick=()=>light(pics,+b.dataset.photo));
+ const book=root.querySelector('.photo-book');
+ if(book){
+  const collection=id==='photography'&&pics.every(p=>p.cat===pics[0].cat)?pics[0].cat:filter;
+  mountAlbum(book,pics,id+'/'+collection)
+ }
  window.LifeEditor?.controls();
 }
 function show(id,language,mode){

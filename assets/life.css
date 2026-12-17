@@ -76,11 +76,6 @@ html:lang(en) .l-copy h2{font:italic 24px var(--serif);letter-spacing:0}
 .l-filters{display:flex;gap:7px 18px;flex-wrap:wrap}
 .l-filters button{padding-block:9px;border-bottom:1px solid transparent;font-size:14px}
 .l-filters button[aria-pressed=true],.l-filters button:hover{border-color:var(--red)}
-.l-gallery{columns:2;column-gap:14px}
-.l-gallery:has(button:only-child){columns:1}
-.l-gallery button{display:block;width:100%;break-inside:avoid;margin-bottom:14px;cursor:zoom-in;text-align:left}
-.l-gallery img{display:block;width:100%;max-height:58svh;object-fit:contain}
-.l-gallery span{display:block;font-size:12px;color:#4a5350;padding:8px 0;overflow-wrap:anywhere}
 .l-stage.games{display:block;align-content:center}
 .games .play-titles{font:400 clamp(20px,2.25vw,42px)/1.7 var(--serif);color:var(--carbon);overflow-wrap:anywhere;max-width:34em;margin-top:1em}
 .l-metric{border-top:1px solid var(--rule);padding:22px 0;gap:18px}
@@ -119,7 +114,6 @@ html:lang(en) .l-copy h2{font:italic 24px var(--serif);letter-spacing:0}
 #localActions{display:flex;gap:20px}
 #localActions button{font:13px system-ui;padding:12px 0}
 #localActions button:hover{color:var(--red)}
-@media(min-width:980px){.l-stage:has(.l-gallery) .l-copy{position:sticky;top:10vh}}
 @media(max-width:759px){
  #beyond{grid-template-rows:60px 1fr auto 56px;padding:0 5vw}
  .l-top .brand span{display:none}
@@ -152,7 +146,6 @@ html:lang(en) .l-copy h2{font:italic 24px var(--serif);letter-spacing:0}
  .l-foot a,#localActions button{font-size:12px}
  #localActions{gap:13px}
  .l-number{font-size:35px}
- .l-gallery{column-gap:8px}
 }
 @media(max-width:759px) and (max-height:720px){
  .atlas{height:42svh}
@@ -379,45 +372,61 @@ html:lang(en) .index-row{grid-template-columns:7em 1fr}
 .city-pills button{max-width:100%;overflow-wrap:anywhere}
 .add-town .two>*{min-width:0}
 
-/* Size each strip using the original frames so both orientations stay intact. */
-#beyond:has(.album){overflow:clip}
-.l-stage.photography:has(.album){align-items:start}
-.photography:has(.album) .l-copy{align-self:start}
-.photo-total{margin-top:20px;font-size:12px;letter-spacing:.06em;color:#686456}
-.l-gallery.album{display:grid;columns:auto;gap:clamp(7px,1.05vw,20px)}
-.photo-strip{display:flex;gap:clamp(7px,1.05vw,20px);align-items:start}
-.album .photo-strip button{flex:var(--ratio) 1 0;min-width:0;margin:0;padding:0;background:#ded7ca}
-.album .photo-strip img{display:block;width:100%;height:auto;max-height:none;aspect-ratio:var(--ratio)}
-.album .photo-strip button:focus-visible{outline-offset:2px}
-.lifebox.light img{touch-action:pan-y pinch-zoom}
-@media(min-width:760px){
- .photography:has(.album) .l-copy{position:sticky;top:28svh;margin-top:clamp(52px,15svh,172px)}
+/* Compact albums share the same controls and full-size viewer. */
+.photo-total{margin-top:16px;font:12px var(--mono);letter-spacing:.05em;color:#505955}
+.photo-total b{color:var(--red);font-weight:500}
+.photo-total b:after{content:' / ';color:#8e8f85;white-space:pre}
+.lifebox.light img,.album-frame{touch-action:pan-y pinch-zoom}
+.photo-book{width:min(100%,83svh,950px);margin-inline:auto}
+.photography .photo-book{width:min(100%,97svh,1020px)}
+.album-frame{--gap:clamp(6px,.8vw,14px);display:flex;gap:var(--gap);aspect-ratio:1.6;user-select:none}
+.album-frame button{display:block;position:relative;min-width:0;min-height:0;flex:1 1 0;cursor:zoom-in;overflow:hidden}
+.album-frame img{display:block;width:100%;height:100%;object-fit:contain}
+.photography .album-frame{aspect-ratio:1.85}
+.album-frame.triptych,.album-frame.contact-sheet{display:grid;grid-template-columns:1.95fr 1fr;grid-template-rows:repeat(2,minmax(0,1fr))}
+.triptych button:first-child{grid-row:span 2}
+:is(.triptych,.contact-sheet) button{background:#e9e3d6}
+:is(.triptych,.contact-sheet) img{object-fit:cover}
+.album-frame.contact-sheet{grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));gap:clamp(4px,.5vw,10px)}
+.contact-sheet small{position:absolute;bottom:4px;left:5px;font:11px var(--mono);color:white;text-shadow:0 1px 4px #000,0 0 8px #0009}
+.album-nav:not([hidden]){display:flex;align-items:center;gap:clamp(4px,.65vw,12px);margin-top:7px}
+.album-nav span{font:12px var(--mono);letter-spacing:.06em;white-space:nowrap}
+.album-nav i{height:1px;background:var(--rule);flex:1;margin-inline:6px}
+.album-nav i:before{content:'';display:block;height:100%;width:var(--read);background:var(--red)}
+.album-nav button{min-width:44px;height:44px;font:24px/1 var(--serif)}
+.album-nav .album-switch{font:500 13px system-ui;padding-inline:5px;white-space:nowrap}
+.album-nav button:hover{color:var(--red)}
+@media(prefers-reduced-motion:no-preference){
+ .album-nav i:before{transition:width .25s ease}
+ @media(hover:hover){
+  :is(.triptych,.contact-sheet) img{transition:transform .32s}
+  :is(.triptych,.contact-sheet) button:hover img{transform:scale(1.035)}
+ }
 }
 @media(max-width:759px){
  .photo-total{margin-top:8px;font-size:11px}
- .l-stage.photography:has(.album){align-items:stretch}
- .album .photo-strip:has(>button:only-child){max-width:100%}
+ .photo-book,.photography .photo-book{width:min(100%,60svh)}
+ .photography .album-frame{aspect-ratio:1.14}
+ .album-frame.triptych{grid-template-columns:1.6fr 1fr}
+ .album-frame.contact-sheet{grid-template-columns:repeat(var(--small),minmax(0,1fr));grid-template-rows:repeat(var(--mobile-rows),minmax(0,1fr))}
+ .contact-sheet small{font-size:9px;bottom:2px;left:3px}
+ .album-nav:not([hidden]){margin-top:3px}
+ .album-nav span{font-size:11px;letter-spacing:0}
+ .album-nav .album-switch{font-size:12px;padding-inline:2px}
 }
-
-/* Facing pages, sized to the natural proportions of each photograph. */
-.volleyball #l-body:has(.court-pair){width:min(100%,83svh,950px);justify-self:center}
-.court-pair{display:flex;align-items:center;gap:clamp(6px,.8vw,16px);aspect-ratio:1.6;touch-action:pan-y pinch-zoom}
-.court-pair button{display:flex;justify-content:center;align-items:center;flex-basis:0;min-width:0;height:100%;cursor:zoom-in}
-.court-pair img{display:block;width:100%;height:100%;object-fit:contain}
-.court-nav{display:flex;align-items:center;gap:10px;margin-top:7px}
-.court-nav span{font:12px var(--mono);letter-spacing:.08em;white-space:pre}
-.court-nav i{height:1px;background:var(--rule);flex:1;margin:0 8px}
-.court-nav button{width:44px;height:44px;font:24px/1 var(--serif);transition:color .2s}
-.court-nav button:hover{color:var(--red)}
+@media(max-width:759px) and (max-height:740px){
+ .photography .album-frame{aspect-ratio:1.4}
+ .photography.l-stage{gap:12px;padding:8px 0 12px}
+}
 @media(max-width:759px){
- .volleyball #l-body:has(.court-pair){width:min(100%,60svh);align-self:center}
- .court-nav{margin-top:2px}
+ .album-frame.contact-sheet.full-sheet{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}
+ .contact-sheet.full-sheet button:nth-child(-n+3){grid-column:span 2}
 }
 @media(min-width:760px){html:lang(zh) .volleyball .l-copy p{max-width:16em}}
 
 /* Keep the training data beside the two uncropped photos. */
 .fitness:has(.training-data) .l-copy{position:static}
-.fitness .l-gallery.album{width:min(100%,86svh,970px);margin-inline:auto}
+.fitness .photo-book{width:min(100%,86svh,970px);margin-inline:auto}
 .training-data{max-width:390px;margin-top:clamp(18px,3.4svh,36px)}
 .training-data dl{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--rule);padding:clamp(12px,2vh,22px) 0;gap:6px;margin:0}
 .training-data dl:last-child{padding-bottom:0}
@@ -425,14 +434,14 @@ html:lang(en) .index-row{grid-template-columns:7em 1fr}
 .training-data dd{font:400 clamp(26px,3vw,50px)/1.1 var(--serif);font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.035em;margin:5px 0 0;white-space:nowrap}
 .training-data dd span{font:clamp(11px,.88vw,15px) var(--mono);letter-spacing:0;color:#525d57;margin-left:-.3em}
 @media(max-width:759px){
- .fitness .l-gallery.album{width:min(100%,56svh)}
+ .fitness .photo-book{width:min(100%,56svh)}
  .training-data{margin:12px 0 0;max-width:none}
  .training-data dl{padding:9px 0}
  .training-data dd{font-size:clamp(25px,7.5vw,35px);margin-top:2px}
  .fitness .l-copy h1{margin-top:9px}
 }
 @media(max-width:759px) and (max-height:740px){
- .fitness .l-gallery.album{width:clamp(240px,145svh - 590px,100%)}
+ .fitness .photo-book{width:clamp(240px,145svh - 590px,100%)}
  .fitness.l-stage{gap:12px;padding:6px 0 14px}
  .training-data{margin-top:6px}
  .training-data dl{padding:6px 0}
