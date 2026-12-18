@@ -1308,12 +1308,12 @@ window.CATALOG = {
       ],
       "zh": {
         "title": "排球与田径",
-        "summary": "我在上海交通大学阳光排球队打球，也参加校田径队的训练。",
+        "summary": "我在上海交通大学阳光排球队打副攻，也参加校田径队的训练。",
         "body": []
       },
       "en": {
         "title": "Volleyball and athletics",
-        "summary": "I play on SJTU’s Sunshine volleyball team and train with the university’s track and field team.",
+        "summary": "I play middle blocker for SJTU’s Sunshine volleyball team and train with the university’s track and field team.",
         "body": []
       },
       "links": [],
@@ -1499,6 +1499,31 @@ window.CATALOG = {
       "links": [],
       "related": [
         "awards/antai"
+      ]
+    },
+    {
+      "scene": "about",
+      "id": "now",
+      "tag": "NOW · 2026.12",
+      "topics": [
+        "因子",
+        "开发",
+        "排球"
+      ],
+      "zh": {
+        "title": "最近在做什么",
+        "summary": "一个选股因子单独看很出色，放进已有的组合，还能带来多少新信息？这是我最近在研究的问题。我也在把每天复盘 A 股的步骤写成工具。训练时，我在交大阳光排球队打副攻。",
+        "body": []
+      },
+      "en": {
+        "title": "Now",
+        "summary": "I’m studying how much information a new equity factor adds to an existing portfolio. I’m also turning my daily A-share review into a tool. Off screen, I play middle blocker for SJTU’s Sunshine volleyball team.",
+        "body": []
+      },
+      "links": [],
+      "related": [
+        "research/factor-evaluation",
+        "skills/a-share-market"
       ]
     }
   ]

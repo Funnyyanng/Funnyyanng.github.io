@@ -446,3 +446,75 @@ html:lang(en) .index-row{grid-template-columns:7em 1fr}
  .training-data{margin-top:6px}
  .training-data dl{padding:6px 0}
 }
+
+/* A circular reveal leaves the existing sky and its physics untouched. */
+html[data-horizon]::view-transition-old(root){animation:none;mix-blend-mode:normal}
+html[data-horizon]::view-transition-new(root){animation:horizon .72s cubic-bezier(.55,0,.19,1) both;mix-blend-mode:normal}
+html[data-horizon=night]::view-transition-new(root){--origin:49% 6%}
+@keyframes horizon{
+ 0%{clip-path:circle(0 at var(--origin,72% 46%));filter:brightness(1.55) sepia(.55)}
+ 38%{filter:brightness(1.14) sepia(.23)}
+ 100%{clip-path:circle(146vmax at var(--origin,72% 46%));filter:none}
+}
+@media(max-width:759px){html[data-horizon=day]::view-transition-new(root){--origin:50% 45%}}
+@media(prefers-reduced-motion:reduce){html[data-horizon]::view-transition-new(root){animation:none}}
+.now-link{display:inline-flex;align-items:center;gap:6px;color:#efd0aa;letter-spacing:.03em;padding:8px 4px;margin-left:15px}
+.now-link:before{content:'';width:5px;height:5px;background:#ffc887;border-radius:50%}
+.now-link:hover{text-decoration:underline}
+.map-loading{display:grid;place-content:center;justify-items:center;gap:16px;min-height:clamp(230px,48svh,600px);font-size:14px;color:#45665f}
+.map-loading:before{content:'';width:62px;height:62px;border:1px solid currentColor;border-radius:50%;background:repeating-radial-gradient(ellipse at left,transparent 0 10px,#45665f88 10px 11px)}
+.map-loading button,.photo-link{font-size:13px;text-decoration:underline;text-underline-offset:4px}
+#place-album:not(:empty){position:absolute;left:14px;top:67px;z-index:3;display:flex;flex-wrap:wrap;gap:6px;max-width:85%}
+#place-album :is(button,a){display:inline-flex;align-items:center;gap:8px;background:#f6f1e5;color:#26372e;padding:6px 10px;border-radius:3px;font-size:12px;min-height:38px;box-shadow:0 2px 12px #14251020}
+#place-album img{width:30px;height:30px;object-fit:cover}
+.lifebox .photo-link{position:absolute;top:12px;left:12px;padding:12px 14px;background:#0009;color:white;border-radius:24px;text-decoration:none}
+#reader .sample,#reader .model{padding:16px 20px;background:#eae9df;border-radius:3px;margin:16px 0 22px;color:#183b37}
+.sample-head,.model figcaption,.skill-mode{font:500 12px/1.55 var(--mono);letter-spacing:.05em;text-transform:uppercase}
+.sample-head,.model figcaption{padding:0 0 12px;color:#445b53}
+.sample-row{display:grid;grid-template-columns:minmax(5em,30%) 1fr;gap:12px;font-size:14px;line-height:1.65;border-top:1px solid #34473c30;padding:10px 0}
+.sample-row:last-child{padding-bottom:0}
+.sample-row strong{font-weight:550}
+.skill-mode{color:#61635c}
+.skill-mode span{color:#a34326}
+.prompt summary{cursor:pointer;font-weight:500;padding:10px 0;color:#8b3519}
+#reader .prompt p{margin-top:0;font-size:15px}
+#reader .model{background:#173934;color:#faf7eb;text-align:center}
+.model figcaption{color:#e4c899;text-align:left}
+.branches,.study-numbers{display:flex;gap:12px}
+.branches strong{position:relative;padding:13px 4px;flex:1;background:#f6f1e513;border:1px solid #f6f1e537;font:500 16px var(--serif)}
+.branches strong:after{content:'';position:absolute;bottom:-15px;height:14px;width:1px;left:50%;background:#b2bfac}
+.model>span{display:block;margin:14px auto 0;border-top:1px solid #afbbab;font-size:13px;padding:12px 0}
+.model>b{font:500 17px var(--serif);color:#f4d4a1}
+.study-numbers{justify-content:space-between;gap:6px}
+.study-numbers b{display:block;font:clamp(22px,4vw,37px) var(--serif)}
+.study-numbers small{font:12px system-ui}
+@media(max-width:500px){
+ #reader .model,#reader .sample{padding:13px}
+ .sample-row{font-size:13px}
+ .now-link{margin-left:10px}
+ #place-album:not(:empty){left:8px;top:54px}
+}
+/* Keep the globe and the section switcher together on short screens. */
+.place-toggle,.place-toggle[hidden]{display:none}
+@media(max-width:759px){
+ #journal.overview .place-toggle{
+  display:flex;grid-row:3;align-items:center;justify-content:space-between;min-height:41px;width:100%;
+  font:500 13px system-ui;border-block:1px solid var(--rule);color:#24564a
+ }
+ #journal.overview .place-toggle:after{content:'＋';font-size:18px}
+ #journal.overview .place-toggle[aria-expanded=true]:after{content:'−'}
+ #journal.overview #region-index{grid-row:4;max-height:34svh}
+ #journal.overview .place-toggle[aria-expanded=false]+#region-index{display:none}
+ #journal.overview #cityOpen{grid-row:5}
+ #journal.globe-mode .atlas{height:clamp(260px, min(50svh,100svh - 375px),465px)}
+ #journal.overview{align-content:center}
+ #beyond:has(#journal.travel){grid-template-rows:56px 1fr auto}
+ #beyond:has(#journal.travel) .l-foot:has(#localActions:empty){display:none}
+ #beyond:has(#journal.travel) .l-tabs{padding-bottom:env(safe-area-inset-bottom)}
+}
+@media(max-width:360px){
+ html:lang(en) .travel.overview h2{display:none}
+ #journal .atlas-summary{font-size:10px}
+ .travel.overview .visited-count{font-size:11px}
+}
+body:not(.retro):has(main.home.multi) #space{filter:var(--sky-tone,none)}

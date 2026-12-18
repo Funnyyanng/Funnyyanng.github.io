@@ -67,17 +67,79 @@ const items=[
  {id:'photography',zh:'摄影',en:'Photography',title:'摄影集',copy:'街头、风景、日常与美食。',english:'Street photography, landscapes, daily life and food.',tags:'照片|摄影集|美食|料理|餐饮|街头|风景|日常|Food|Photos'},
  {id:'games',zh:'游戏',en:'Gaming',title:'我玩的游戏',copy:'我的游戏清单',english:'Games I play',tags:'游戏清单|games'}
 ];
+if(!data.games.length)items.splice(items.findIndex(a=>a.id==='games'),1);
 let index=0,locale='zh',filter='all',atlas=null;
 const t=(a,b)=>locale==='en'?b:a,num=i=>String(i+1).padStart(2,'0');
 const field=()=>items[index].id;
 const modal=document.createElement('dialog');modal.className='lifebox';modal.id='lifeDialog';document.body.append(modal);
 const closeBtn=()=>`<button class="lx" aria-label="${t('关闭','Close')}" data-dismiss>×</button>`;
 modal.addEventListener('click',e=>{if(e.target.closest('[data-dismiss]'))modal.close()});
-modal.onclose=()=>{lightbox=null;modal.replaceChildren();modal.className='lifebox'};
+modal.onclose=()=>{if(modal.open)return;lightbox=null;modal.replaceChildren();modal.className='lifebox'};
+// City keys are stable across language switches. Only explicit place keys link photos.
+const homeCity={name:'上海',en:'Shanghai',area:'上海',zone:'中国',key:'310000',base:true};
+const places=[homeCity,...data.places];
+let destination='',pendingPhoto='',atlasRequest;
+function loadAtlas(){
+ if(window.LifeAtlas)return Promise.resolve();
+ if(atlasRequest)return atlasRequest;
+ atlasRequest=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src=$('lifeSeed').dataset.atlas;
+  script.onload=()=>window.LifeAtlas?resolve():reject(new Error('Atlas not ready'));
+  script.onerror=()=>{script.remove();reject(new Error('Atlas unavailable'))};
+  document.head.append(script)
+ }).catch(error=>{atlasRequest=null;throw error});
+ return atlasRequest
+}
+function waitForMap(){
+ const journal=$('journal');
+ journal.className='l-stage travel';
+ journal.innerHTML='<section class="l-copy"><div class="l-label">BEYOND</div><h1>Atlas</h1><h2>'+t('旅行足迹','Places I’ve been')+'</h2></section><section class="map-loading" role="status"><span>'+t('正在展开地图…','Opening the atlas…')+'</span></section>';
+ const panel=journal.lastElementChild;
+ const active=()=>panel.isConnected&&!root.hidden&&field()==='travel';
+ loadAtlas().then(()=>{if(active())render()},()=>{
+  if(!active())return;
+  panel.firstElementChild.textContent=t('地图暂时无法加载。','Map unavailable.');
+  const retry=document.createElement('button');
+  retry.textContent=t('重新加载','Try again');retry.onclick=render;panel.append(retry)
+ })
+}
+function selectPlace(place){
+ const slot=$('place-album');
+ destination=place?String(place.key):'';
+ const hash='#life/travel'+(destination?'/'+encodeURIComponent(destination):'');
+ if(location.hash!==hash)history.replaceState(history.state,'',hash);
+ slot.replaceChildren();
+ if(!place)return;
+ const photos=data.pictures.filter(p=>p.placeKey===destination);
+ if(photos.length){
+  const btn=document.createElement('button'),image=new Image();
+  image.src=photos[0].thumb||photos[0].url;image.alt='';
+  btn.append(image,t(place.name+' · '+photos.length+' 张照片',place.en+' · '+photos.length+' photos')+' ↗');
+  btn.onclick=()=>light(photos,0);slot.append(btn)
+ }
+ if(place.base){
+  const link=document.createElement('a');link.href='#life/volleyball';
+  link.textContent=t('交大球场相册','SJTU volleyball')+' ↗';slot.append(link)
+ }
+}
+const photoId=p=>p.id||p.url.split('/').pop().split('.')[0];
+function photoHash(p){
+ return '#life/'+p.section+'/'+(p.cat||'all')+'/'+encodeURIComponent(photoId(p))
+}
+async function sharePhoto(p,button){
+ const link=location.href.split('#')[0]+photoHash(p);
+ try{
+  await navigator.clipboard.writeText(link);
+  button.textContent=t('已复制','Copied');
+  clearTimeout(button.resetLabel);
+  button.resetLabel=setTimeout(()=>button.textContent=t('复制链接','Copy link'),1800)
+ }catch{window.prompt(t('复制照片链接','Copy photo link'),link)}
+}
 function tags(){
  return items.map(a=>{
   const names=data.pictures.filter(v=>v.section===a.id).map(v=>v.caption);
-  if(a.id==='travel')names.push(...data.places.map(v=>v.name+' '+(v.en||'')));
+  if(a.id==='travel')names.push(...new Set(data.places.map(v=>v.area)));
   if(a.id==='games')names.push(...data.games);
   if(a.id==='fitness')names.push(...data.stats.map(v=>[v.name,v.en].filter(Boolean).join('|')));
   return {...a,tags:[a.tags,...names].join('|')};
@@ -88,7 +150,7 @@ function setup(){
  <div class="l-switch"><a href="#home">${t('作品','Work')}</a><b></b><a href="#life" aria-current="page">${icon(sun)}${t('生活','Life')}</a></div>
  <div class="l-controls"><button id="l-find" aria-label="${t('全站搜索','Search')}" aria-haspopup="dialog">${$('find').querySelector('svg').outerHTML}</button><button id="l-lang">${t('EN','中文')}</button></div></div>
  <div id="journal"></div>
- <div class="l-tabs" role="group" aria-label="${t('生活栏目','Sections')}">${items.map((v,j)=>`<button data-idx="${j}">${icon(icons[v.id])}<span><small>${num(j)}${t(' '+v.en,'')}</small>${t(v.zh,v.en)}</span></button>`).join('')}</div>
+ <div class="l-tabs" style="grid-template-columns:repeat(${items.length},minmax(0,1fr))" role="group" aria-label="${t('生活栏目','Sections')}">${items.map((v,j)=>`<button data-idx="${j}">${icon(icons[v.id])}<span><small>${num(j)}${t(' '+v.en,'')}</small>${t(v.zh,v.en)}</span></button>`).join('')}</div>
  <div class="l-foot"><div id="localActions"></div><a href="#home">${t('返回作品','Back to work')} ↗</a></div>`;
  $('l-find').onclick=()=>$('find').click();
  $('l-lang').onclick=()=>{$('lang').click();$('l-lang').focus({preventScroll:true})};
@@ -114,6 +176,18 @@ function swipePhotos(node,step){
 function mountAlbum(book,photos,key){
  const total=photos.length,spread=key.startsWith('photography/')?3:2;
  const state=positions.get(key)||{at:0,sheet:false};
+ const storageKey='shawn.album.v1.'+key;
+ if(!positions.has(key)){
+  try{
+   const saved=localStorage.getItem(storageKey);
+   const found=photos.findIndex(p=>photoId(p)===saved);
+   if(found>=0)state.at=found
+  }catch{}
+ }
+ const remember=()=>{try{localStorage.setItem(storageKey,photoId(photos[state.at]))}catch{}};
+ const openAt=pendingPhoto?photos.findIndex(p=>encodeURIComponent(photoId(p))===pendingPhoto):-1;
+ pendingPhoto='';
+ if(openAt>=0){state.at=openAt;state.sheet=false}
  positions.set(key,state);
  state.at=Math.min(state.at,total-1);
  if(total<=spread)state.sheet=false;
@@ -154,9 +228,13 @@ function mountAlbum(book,photos,key){
     tag.textContent=num(k);b.append(tag)
    }
    b.onclick=()=>{
-    light(photos,k,i=>{state.at=i});
+    light(photos,k,i=>{
+     state.at=i;remember();
+     if(openAt>=0)history.replaceState(history.state,'',photoHash(photos[i]))
+    });
     modal.addEventListener('close',()=>{
-     if(!book.isConnected||root.hidden)return;
+     if(!book.isConnected||root.hidden||modal.open)return;
+     if(openAt>=0&&location.hash===photoHash(photos[state.at]))history.replaceState(history.state,'',location.hash.split('/').slice(0,3).join('/'));
      if(state.at<from||state.at>=end)draw();
      frame.querySelector('[data-photo="'+state.at+'"]')?.focus({preventScroll:true})
     },{once:true})
@@ -172,7 +250,7 @@ function mountAlbum(book,photos,key){
   const pages=Math.ceil(total/size());
   if(pages<2)return;
   state.at=((Math.floor(state.at/size())+step+pages)%pages)*size();
-  draw()
+  remember();draw()
  }
  toggle.onclick=()=>{state.sheet=!state.sheet;draw()};
  prev.onclick=()=>turn(-1);next.onclick=()=>turn(1);
@@ -188,20 +266,24 @@ function mountAlbum(book,photos,key){
   }else turn(step)
  };
  swipePhotos(frame,turn);
- draw()
+ draw();
+ if(openAt>=0)frame.querySelector('[data-photo="'+openAt+'"]').click()
 }
 let lightbox=null;
 function light(photos,i,onMove){
  const move=step=>{
   i=(i+step+photos.length)%photos.length;
   onMove?.(i);
+  share.textContent=t('复制链接','Copy link');
   const a=photos[i];
   modal.querySelector('img').src=a.url;
   modal.querySelector('img').alt=photoAlt(a,i);
   modal.querySelector('.l-cap').textContent=[a.caption,num(i)+' / '+String(photos.length).padStart(2,'0')].filter(Boolean).join('　');
  };
  modal.className='lifebox light';modal.ariaLabel=t('照片浏览','Photo viewer');
- modal.innerHTML=closeBtn()+'<img alt=""><div class="l-view"><button id="lp" aria-label="Previous">←</button><span class="l-cap" aria-live="polite"></span><button id="ln" aria-label="Next">→</button></div>';
+ modal.innerHTML=closeBtn()+'<button class="photo-link">'+t('复制链接','Copy link')+'</button><img alt=""><div class="l-view"><button id="lp" aria-label="Previous">←</button><span class="l-cap" aria-live="polite"></span><button id="ln" aria-label="Next">→</button></div>';
+ const share=modal.querySelector('.photo-link');
+ share.onclick=()=>sharePhoto(photos[i],share);
  $('lp').onclick=()=>move(-1);$('ln').onclick=()=>move(1);
  if(photos.length===1)$('lp').hidden=$('ln').hidden=true;
  const image=modal.querySelector('img');
@@ -236,13 +318,14 @@ function render(){
  root.querySelectorAll('[data-idx]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
  let left='',right='',pics=data.pictures.filter(v=>v.section===id);
  if(id==='travel'){
+  if(!window.LifeAtlas){waitForMap();return}
   const all=[LifeAtlas.base,...data.places];
-  left=`<small class="visited-count">${t(data.places.length+' 个地点',data.places.length+(data.places.length===1?' place':' places'))}</small><div id="region-index"></div><div class="atlas-select"><select aria-label="${t('选择国家或地区','Select country or region')}" id="atlas-area"></select><span>⌄</span></div><div class="place-menu">${all.map((p,i)=>`<button data-place="${i}"><span>${esc(t(p.name,p.en||p.name))}</span>${i===0?'<small>'+t('常住地','Home')+'</small>':''}</button>`).join('')}</div>`;
+  left=`<small class="visited-count">${t(data.places.length+' 个地点',data.places.length+(data.places.length===1?' place':' places'))}</small><button class="place-toggle" aria-controls="region-index" aria-expanded="false">${t('按地区浏览','Browse by region')}</button><div id="region-index"></div><div class="atlas-select"><select aria-label="${t('选择国家或地区','Select country or region')}" id="atlas-area"></select><span>⌄</span></div><div class="place-menu">${all.map((p,i)=>`<button data-place="${i}"><span>${esc(t(p.name,p.en||p.name))}</span>${i===0?'<small>'+t('常住地','Home')+'</small>':''}</button>`).join('')}</div>`;
   right=`<div class="atlas-bar"><div class="globe-views" role="group" aria-label="${t('地图模式','Map mode')}"><button data-map="sphere">${t('3D 地球','Globe')}</button><button data-map="flat">${t('平面地图','Map')}</button></div><button class="atlas-return" data-map="home">${t("全部足迹","All places")}</button><div class="atlas-views" role="group" aria-label="${t('范围','Detail')}"><button data-map="prov">${t('省份','Provinces')}</button><button data-map="city">${t('城市','Cities')}</button></div><span class="atlas-summary"></span></div><div class="atlas"><canvas aria-label="${t('旅行足迹地图，拖动平移','Travel map, drag to pan')}"></canvas>
   <div class="l-north">N<svg viewBox="0 0 44 48"><path d="M22 1L27 19L43 24L27 28L22 47L17 28L1 24L17 19Z" fill="none" stroke="currentColor"/><path d="M22 1V24L17 19ZM22 47V24L27 28ZM1 24H22L17 28ZM43 24H22L27 19Z" fill="currentColor"/></svg></div>
   <div class="globe-tip">${t('拖动旋转 · 点击标签','Drag to rotate · Select a label')}</div><div class="map-buttons"><button data-map="in" aria-label="${t('放大','Zoom in')}">+</button><button data-map="out" aria-label="${t('缩小','Zoom out')}">−</button><button data-map="reset" aria-label="${t('恢复概览','Reset view')}">◎</button></div>
   <button data-map="world" class="l-world">${t('世界地图','World map')} ↗</button></div>
-  <div class="map-cap"><span class="coords"></span><button class="map-credit" data-map="credit">${t('地图来源','Map credits')} ↗</button></div>`
+  <div id="place-album"></div><div class="map-cap"><span class="coords"></span><button class="map-credit" data-map="credit">${t('地图来源','Map credits')} ↗</button></div>`
  }else if(id==='games'){
   left=data.games.length?`<p class="play-titles">${data.games.map(esc).join(t('、',', '))}</p>`:`<p>${t('游戏清单还没更新。','No titles added yet.')}</p>`;
  }else{
@@ -265,11 +348,21 @@ function render(){
   right=numbers+(pics.length?'<div class="photo-book"></div>':numbers?'':cover(id==='fitness'?fitness:id==='volleyball'?volleyball:filter==='food'?food:photo))
  }
  $('journal').className='l-stage '+id;
- $('journal').innerHTML=`<section class="l-copy"><div class="l-label">BEYOND <span>✳</span> ${num(index)} / 05</div>
+ $('journal').innerHTML=`<section class="l-copy"><div class="l-label">BEYOND <span>✳</span> ${num(index)} / ${num(items.length-1)}</div>
  <h1>${a.name||a.en}</h1><h2>${t(a.title,id==='travel'?'Places I’ve been':id==='games'?'What I play':'')}</h2>${left}</section><section id="l-body">${right}</section>`;
  if(id==='travel'){
   const buttons=root.querySelectorAll('[data-place]');
+  const opener=root.querySelector('.place-toggle');
+  opener.onclick=()=>{
+   const expanded=opener.getAttribute('aria-expanded')!=='true';
+   opener.setAttribute('aria-expanded',String(expanded));
+   opener.textContent=expanded?t('收起地点','Hide places'):t('按地区浏览','Browse by region');
+   if(expanded)$('region-index').scrollIntoView({block:'nearest'})
+  };
+  const wanted=places.findIndex(p=>String(p.key)===destination);
   atlas=LifeAtlas.mount($('l-body'),data.places,locale==='en',j=>{
+   selectPlace(places[j]);
+   if(j>=0&&window.scrollY>80)window.scrollTo(0,0);
    buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===j)));
    if(j>=0){
     const b=buttons[j],list=b.parentElement,r=b.getBoundingClientRect(),v=list.getBoundingClientRect();
@@ -278,6 +371,7 @@ function render(){
    }
   });
   buttons.forEach((b,i)=>b.onclick=()=>atlas.focus(i));
+  if(wanted>=0)atlas.focus(wanted);
   root.querySelector('.map-credit').onclick=()=>{
    modal.className='lifebox edit';
    modal.innerHTML=`<div class="edit-top"><strong>${t('地图来源','Map credits')}</strong>${closeBtn()}</div>
@@ -299,7 +393,9 @@ function render(){
  }
  window.LifeEditor?.controls();
 }
-function show(id,language,mode){
+function show(id,language,mode,photo){
+ destination=id==='travel'?mode||'':'';
+ pendingPhoto=photo||'';
  if(modal.open)modal.close();
  if(id==='food'){id='photography';mode='food'}
  const fresh=root.hidden;
@@ -335,6 +431,6 @@ window.addEventListener('keydown',e=>{
  if(e.key==='Escape'){e.preventDefault();location.hash='home'}
  if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();change(index+(e.key==='ArrowLeft'?-1:1))}
 });
-window.Beyond={get items(){return tags()},sun,show,hide,field,data,cats,render,t,modal,closeBtn,get filter(){return filter}};
+window.Beyond={places,photoHash,get items(){return tags()},sun,show,hide,field,data,cats,render,t,modal,closeBtn,get filter(){return filter}};
 })();
 

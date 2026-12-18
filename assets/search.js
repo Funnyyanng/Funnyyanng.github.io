@@ -58,6 +58,23 @@
       const fields=[item.zh,item.en,item.copy,item.english,'生活','Life',...item.tags.split('|')].map((text,i)=>({text,key:fold(text),weight:i<2?13:i<4?5:3,show:i<4}));
       entries.push({section:'life',scene:'life',slot,label,title,sub,fields,path:'life/'+item.id});
     }
+    // Direct destinations only participate when a query is typed.
+    function destination(title,sub,path,aliases,label){
+      const fields=[title,...aliases].filter(Boolean).map((text,i)=>({text,key:fold(text),weight:i===0?17:14,show:false}));
+      entries.push({section:'life',slot,label,title,sub,path,fields});
+    }
+    for(const p of Beyond.places){
+      const place=zh?p.name:p.en||p.name;
+      const area=zh?(p.base?'常住地':p.area):p.name;
+      destination(place,area+' · '+(zh?'旅行足迹':'Travel atlas'),'life/travel/'+encodeURIComponent(p.key),[p.name,p.en],zh?'旅行':'Travel');
+    }
+    for(const p of Beyond.data.pictures){
+      const title=zh?p.alt:p.altEn||p.alt;
+      const section=Beyond.items.find(a=>a.id===p.section);
+      if(!section||!title)continue;
+      const subtitle=zh?section.zh:section.en;
+      destination(title,p.caption||subtitle,Beyond.photoHash(p).slice(1),[p.alt,p.altEn,p.caption],zh?'照片':'Photo')
+    }
     entries.sort((a,b)=>a.slot-b.slot);
     return {entries,sections:[...primary.sections,['life','',label]]};
   }
@@ -130,7 +147,7 @@
       button.querySelector('span').textContent=t('搜索','Search');
       button.title=t('全站搜索','Site search')+'  ·  ⌘ K / Ctrl K';
       button.ariaLabel=$('findTitle').textContent=t('全站搜索','Site search');
-      input.placeholder=t('搜索项目、经历、笔记和爱好','Search projects, experience, notes and interests');
+      input.placeholder=t('搜索项目、经历、城市或照片','Search projects, experience, places or photos');
       $('findClose').ariaLabel=t('关闭搜索','Close search');
       $('findClose').querySelector('span').textContent=t('取消','Cancel');
       scopes.ariaLabel=t('搜索范围','Filter by section');
